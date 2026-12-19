@@ -33,3 +33,19 @@ jobs:
           key: dicts-${{ hashFiles('scripts/dicts.json') }}
       - run: mise run test
       - run: mise run check-size
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: jdx/mise-action@v5.6.2
+        with:
+          version: 2026.12.11
+      - uses: Swatinem/rust-cache@v2.9.3
+      - uses: actions/cache@v6.1.0
+        with:
+          path: .cache/dicts
+          key: dicts-${{ hashFiles('scripts/dicts.json') }}
+      - run: mise run install
+      - run: pnpm --filter @orthokit/core exec playwright install --with-deps chromium firefox webkit
+      - run: mise run e2e

@@ -34,13 +34,28 @@ run = "node scripts/fetch-dicts.ts"
 description = "Build the wasm package into crates/orthokit-wasm/pkg"
 run = "wasm-pack build crates/orthokit-wasm --release --target web"
 
+[tasks.build]
+description = "Build the wasm, then @orthokit/core into packages/core/dist, and check the URL patterns bundlers follow"
+depends = ["install", "build:wasm"]
+run = [
+  "pnpm --filter @orthokit/core run build",
+  "node packages/core/scripts/check-dist.ts",
+]
+
 [tasks.test]
-description = "Rust tests and the Node smoke test against the built wasm"
-depends = ["fetch-dicts", "build:wasm"]
+description = "Rust tests, the Node smoke test, and typecheck plus Vitest for @orthokit/core"
+depends = ["install", "fetch-dicts", "build:wasm"]
 run = [
   "cargo test --workspace -- --nocapture",
   "node --test crates/orthokit-wasm/smoke/smoke.test.ts",
+  "pnpm --filter @orthokit/core run typecheck",
+  "pnpm --filter @orthokit/core run test",
 ]
+
+[tasks.e2e]
+description = "Playwright tests of the built package in chromium, firefox and webkit (pass --project=NAME to pick one)"
+depends = ["install", "fetch-dicts", "build"]
+run = "pnpm --filter @orthokit/core exec playwright test"
 
 [tasks.check-size]
 description = "Fail when the gzipped .wasm is over the 300 KB budget"
@@ -51,3 +66,8 @@ run = "node bench/check-size.ts"
 description = "Measure the wasm build and print one JSON line"
 depends = ["fetch-dicts", "build:wasm"]
 run = "node bench/bench.ts"
+
+[tasks."bench:browser"]
+description = "Chromium bench of @orthokit/core at 1x and 4x CPU, one JSON line (local only, not in CI)"
+depends = ["fetch-dicts", "build"]
+run = "node bench/browser.ts"

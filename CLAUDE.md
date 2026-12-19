@@ -14,11 +14,14 @@ The full plan is in PLAN.md.
 - Format: `mise run fmt`
 - Download the pinned dictionaries into `.cache/dicts` (hash-checked, no-op when valid): `mise run fetch-dicts`
 - Build the wasm into `crates/orthokit-wasm/pkg`: `mise run build:wasm`
-- Test (fetches dictionaries, builds the wasm, runs `cargo test` and the Node smoke test): `mise run test`
+- Test (installs, fetches dictionaries, builds the wasm, runs `cargo test`, the Node smoke test, then typecheck and Vitest for `packages/core`): `mise run test`
+- Build the wasm, then `packages/core/dist` with tsdown (the worker is its own entry, the .wasm is copied in), and check the `new Worker(new URL(...))` and `new URL(..., import.meta.url)` patterns: `mise run build`
+- Playwright e2e of the built package in Chromium, Firefox and WebKit (builds first; `mise run e2e -- --project=webkit` runs one): `mise run e2e`. Install the browsers once with `pnpm --filter @orthokit/core exec playwright install chromium webkit firefox` (add `--with-deps` on Linux). Firefox does not launch on the maintainer's Mac, so only CI runs it.
 - Fail when the gzipped .wasm is over budget: `mise run check-size`
 - Measure size, build time, memory and latency, one JSON line: `mise run bench` (numbers in bench/README.md)
+- Measure `@orthokit/core` in Chromium at 1x and 4x CPU, one JSON line, local only: `mise run -o interleave bench:browser 2>/dev/null` (numbers and method in bench/README.md)
 
-Later phases add TypeScript build and test tasks.
+Vitest for one package, after `mise run build:wasm` and `mise run fetch-dicts`: `pnpm --filter @orthokit/core run test`. The browser tests are `mise run e2e`.
 
 ## Rules
 
