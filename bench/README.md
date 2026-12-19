@@ -7,7 +7,7 @@ These numbers track regressions. They are not a comparison with other spellcheck
 
 ## Run recorded here
 
-Commit `6c8ddcf` plus the files in this folder, one run, 2026-12-19.
+One run on 2026-12-19 of the `.wasm` with SHA-256 `1dd4ab2964f800ed46e2e82c8aee28dec92e9f20cc4bf3bb37d7eed108974d23`. `mise run bench` prints the hash of the build it measures, so a later run shows whether it measured the same binary. A second run of the same binary agreed within 2%.
 
 | Item       | Value                                                                                                                               |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------- |
