@@ -8,24 +8,15 @@ export interface LoadedDictionary {
 
 /**
  * Reads a source as bytes. `fetch` handles http(s): and data: URLs and, in browsers,
- * relative paths. Node's `fetch` rejects `file:` URLs, so those are read with
- * `node:fs/promises`; a bare filesystem path is not a URL and is not supported, pass
- * `pathToFileURL(path)` instead.
+ * relative paths. Node tests pass ArrayBuffers.
  */
 export async function loadBytes(
 	source: string | URL | ArrayBuffer,
 ): Promise<Uint8Array> {
 	if (source instanceof ArrayBuffer) return new Uint8Array(source);
-	const href = String(source);
-	if (href.startsWith("file:")) {
-		const specifier = "node:fs/promises";
-		const { readFile } = (await import(
-			/* @vite-ignore */ /* webpackIgnore: true */ specifier
-		)) as { readFile(url: URL): Promise<Uint8Array> };
-		return readFile(new URL(href));
-	}
 	const response = await fetch(source);
-	if (!response.ok) throw new Error(`${href}: HTTP ${response.status}`);
+	if (!response.ok)
+		throw new Error(`${String(source)}: HTTP ${response.status}`);
 	return new Uint8Array(await response.arrayBuffer());
 }
 

@@ -1,11 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { loadDictionary } from "../src/load.ts";
-import {
-	cachedDictionary,
-	cachedDictionaryUrl,
-	latin1,
-	readBytes,
-} from "./support.ts";
+import { cachedDictionary, latin1 } from "./support.ts";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -95,23 +90,6 @@ describe("loadDictionary", () => {
 		});
 		expect(loaded.aff).toBe("SET UTF-8\n");
 		expect(loaded.dic).toBe("1\nação\n");
-	});
-
-	test("file: URLs are read with node:fs because Node's fetch rejects them", async () => {
-		const aff = cachedDictionaryUrl("pt-PT", "aff");
-		const expected = new TextDecoder().decode(readBytes(aff));
-		const asUrl = await loadDictionary({
-			lang: "pt-PT",
-			aff,
-			dic: cachedDictionaryUrl("pt-PT", "dic"),
-		});
-		const asString = await loadDictionary({
-			lang: "pt-PT",
-			aff: aff.href,
-			dic: { text: "0\n" },
-		});
-		expect(asUrl.aff).toBe(expected);
-		expect(asString.aff).toBe(expected);
 	});
 
 	test("a failed fetch names the source and the status", async () => {
