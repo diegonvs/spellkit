@@ -7,3 +7,11 @@ publish = false
 
 [lib]
 crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+foldhash = { version = "=0.2.0", default-features = false }
+spellbook = { version = "=0.4.2", default-features = false }
+wasm-bindgen = "=0.2.130"
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ['-O3']
