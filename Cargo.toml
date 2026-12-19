@@ -1,0 +1,8 @@
+[workspace]
+resolver = "3"
+members = ["crates/orthokit-wasm"]
+exclude = ["poc"]
+
+[workspace.package]
+edition = "2024"
+license = "MIT"

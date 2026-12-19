@@ -1,0 +1,27 @@
+[settings]
+idiomatic_version_file_enable_tools = ["rust"]
+
+[tools]
+node = "26.15.1"
+pnpm = "12.30.1"
+"aqua:wasm-bindgen/wasm-pack" = "0.15.2"
+
+[tasks.install]
+description = "Install npm dependencies"
+run = "pnpm install --frozen-lockfile"
+
+[tasks.lint]
+description = "cargo fmt --check, clippy, Biome"
+depends = ["install"]
+run = [
+  "cargo fmt --all --check",
+  "cargo clippy --workspace --all-targets -- -D warnings",
+  "pnpm exec biome check",
+]
+
+[tasks.fmt]
+description = "Format Rust and TypeScript"
+run = [
+  "cargo fmt --all",
+  "pnpm exec biome check --write",
+]

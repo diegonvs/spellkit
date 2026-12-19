@@ -1,0 +1,13 @@
+orthokit
+Copyright (c) 2026 Diego Nascimento
+Licensed under the MIT License (see LICENSE).
+
+This package includes, compiled into orthokit_wasm_bg.wasm:
+
+  spellbook 0.4.2
+  Copyright (c) the Spellbook authors
+  Mozilla Public License 2.0
+  Source code: https://github.com/helix-editor/spellbook/tree/v0.4.2
+
+Dictionaries are distributed in separate packages
+(@orthokit/dict-*), each under its own license.
