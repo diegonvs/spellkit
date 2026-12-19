@@ -12,8 +12,13 @@ The full plan is in PLAN.md.
 - Install npm dependencies: `mise run install`
 - Lint: `mise run lint` (cargo fmt --check, clippy -D warnings, Biome)
 - Format: `mise run fmt`
+- Download the pinned dictionaries into `.cache/dicts` (hash-checked, no-op when valid): `mise run fetch-dicts`
+- Build the wasm into `crates/orthokit-wasm/pkg`: `mise run build:wasm`
+- Test (fetches dictionaries, builds the wasm, runs `cargo test` and the Node smoke test): `mise run test`
+- Fail when the gzipped .wasm is over budget: `mise run check-size`
+- Measure size, build time, memory and latency, one JSON line: `mise run bench` (numbers in bench/README.md)
 
-Later phases add build and test tasks.
+Later phases add TypeScript build and test tasks.
 
 ## Rules
 
