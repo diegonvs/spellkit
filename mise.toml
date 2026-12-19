@@ -52,6 +52,11 @@ run = [
   "pnpm --filter @orthokit/core run test",
 ]
 
+[tasks.e2e]
+description = "Playwright tests of the built package in chromium, firefox and webkit (pass --project=NAME to pick one)"
+depends = ["install", "fetch-dicts", "build"]
+run = "pnpm --filter @orthokit/core exec playwright test"
+
 [tasks.check-size]
 description = "Fail when the gzipped .wasm is over the 300 KB budget"
 depends = ["build:wasm"]

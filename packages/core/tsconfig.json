@@ -1,5 +1,13 @@
 {
 	"extends": "../../tsconfig.base.json",
 	"compilerOptions": { "allowImportingTsExtensions": true },
-	"include": ["src", "test", "vitest.config.ts", "tsdown.config.ts"]
+	"include": [
+		"src",
+		"test",
+		"vitest.config.ts",
+		"tsdown.config.ts",
+		"playwright.config.ts",
+		"e2e/*.spec.ts",
+		"e2e/globals.d.ts"
+	]
 }

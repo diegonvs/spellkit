@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>orthokit e2e</title>
+<link rel="icon" href="data:,">
+<script>
+  // Long Task API where the engine has it (Chromium only).
+  window.probes = {
+    longtaskApi: PerformanceObserver.supportedEntryTypes.includes("longtask"),
+    longtasks: [],
+    lags: [],
+  };
+  if (window.probes.longtaskApi) {
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) window.probes.longtasks.push({ start: e.startTime, duration: e.duration });
+    }).observe({ type: "longtask", buffered: true });
+  }
+  // Engine-neutral substitute: a 10 ms interval whose tick arrives more than 50 ms late
+  // means the main thread was blocked for over 50 ms.
+  let last = performance.now();
+  setInterval(() => {
+    const now = performance.now();
+    if (now - last - 10 > 50) window.probes.lags.push({ start: last, duration: now - last - 10 });
+    last = now;
+  }, 10);
+</script>
+<script type="module">
+  import { createSpellchecker } from "/dist/index.js";
+
+  window.orthokit = { createSpellchecker };
+  window.dictionaries = Object.fromEntries(["pt-BR", "pt-PT"].map((lang) => [lang, {
+    lang,
+    aff: `/dicts/${lang}/index.aff`,
+    dic: `/dicts/${lang}/index.dic`,
+  }]));
+  window.pageReady = true;
+</script>
+</head>
+<body>
+<p>orthokit e2e page</p>
+</body>
+</html>
