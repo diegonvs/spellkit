@@ -66,3 +66,8 @@ run = "node bench/check-size.ts"
 description = "Measure the wasm build and print one JSON line"
 depends = ["fetch-dicts", "build:wasm"]
 run = "node bench/bench.ts"
+
+[tasks."bench:browser"]
+description = "Chromium bench of @orthokit/core at 1x and 4x CPU, one JSON line (local only, not in CI)"
+depends = ["fetch-dicts", "build"]
+run = "node bench/browser.ts"
