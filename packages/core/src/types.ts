@@ -40,3 +40,31 @@ export interface Engine {
 	ignore(word: string): void;
 	exportPersonal(): string[];
 }
+
+export interface SpellcheckerOptions {
+	dictionaries: DictionarySource[];
+	personal?: string[];
+	/** Run the engine in a module Worker (default). `false` runs it on the calling thread. */
+	worker?: boolean;
+	/** The `.wasm` file. Defaults to the one shipped next to the package's entry point. */
+	wasm?: string | URL | ArrayBuffer;
+}
+
+/** Public API. Calls made before `ready` settles wait for it. */
+export interface Spellchecker {
+	ready: Promise<void>;
+	check(word: string, lang?: string): Promise<boolean>;
+	suggest(
+		word: string,
+		opts?: { lang?: string; limit?: number },
+	): Promise<string[]>;
+	checkText(
+		text: string,
+		opts?: { lang?: string; skip?: SkipRule[] },
+	): Promise<Misspelling[]>;
+	addWord(word: string): Promise<void>;
+	ignore(word: string): Promise<void>;
+	exportPersonal(): Promise<string[]>;
+	/** Terminates the worker and rejects pending and later calls. */
+	dispose(): void;
+}

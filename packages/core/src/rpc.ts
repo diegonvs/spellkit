@@ -145,3 +145,16 @@ export function serve(
 	});
 	port.start?.();
 }
+
+/** Two ends of an in-thread channel, for running the server on the calling thread. */
+export function createPortPair(): [Port, Port] {
+	const listeners: ((event: { data: unknown }) => void)[][] = [[], []];
+	const end = (self: 0 | 1): Port => ({
+		postMessage: (data) =>
+			queueMicrotask(() => {
+				for (const listener of listeners[1 - self] ?? []) listener({ data });
+			}),
+		addEventListener: (_type, listener) => void listeners[self]?.push(listener),
+	});
+	return [end(0), end(1)];
+}
