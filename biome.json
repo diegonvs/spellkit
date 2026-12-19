@@ -1,0 +1,8 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+	"files": {
+		"includes": ["**", "!**/target", "!**/node_modules", "!**/pkg", "!**/dist"]
+	},
+	"linter": { "enabled": true, "rules": { "preset": "recommended" } },
+	"formatter": { "enabled": true }
+}
