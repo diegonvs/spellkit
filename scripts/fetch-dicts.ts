@@ -1,22 +1,7 @@
-import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
-
-interface Entry {
-	url: string;
-	aff: string;
-	dic: string;
-}
-
-const root = new URL("../", import.meta.url);
-const cacheDir = new URL(".cache/dicts/", root);
-const manifest: Record<string, Entry> = JSON.parse(
-	await readFile(new URL("scripts/dicts.json", root), "utf8"),
-);
-
-const sha256 = (bytes: Uint8Array) =>
-	createHash("sha256").update(bytes).digest("hex");
+import { cacheDir, type Entry, manifest, sha256 } from "./manifest.ts";
 
 function untar(tar: Uint8Array): Map<string, Uint8Array> {
 	const files = new Map<string, Uint8Array>();
@@ -32,39 +17,68 @@ function untar(tar: Uint8Array): Map<string, Uint8Array> {
 	return files;
 }
 
-async function isValid(lang: string, entry: Entry) {
-	for (const ext of ["aff", "dic"] as const) {
-		const path = new URL(`${lang}/index.${ext}`, cacheDir);
-		if (!existsSync(path) || sha256(await readFile(path)) !== entry[ext]) {
-			return false;
-		}
+/** Cached file name, path inside the tarball, expected SHA-256. */
+const tarballFiles = (entry: Entry) =>
+	[
+		["index.aff", "package/index.aff", entry.aff],
+		["index.dic", "package/index.dic", entry.dic],
+		["license", "package/license", entry.license],
+	] as const;
+
+async function isCached(dir: URL, name: string, hash: string) {
+	const path = new URL(name, dir);
+	return existsSync(path) && sha256(await readFile(path)) === hash;
+}
+
+function verify(lang: string, name: string, bytes: Uint8Array, hash: string) {
+	const actual = sha256(bytes);
+	if (actual !== hash) {
+		throw new Error(
+			`${lang}: ${name} sha256 mismatch\n  expected ${hash}\n  actual   ${actual}`,
+		);
 	}
-	return true;
+}
+
+async function download(url: string) {
+	const res = await fetch(url);
+	if (!res.ok) throw new Error(`GET ${url} -> ${res.status}`);
+	return new Uint8Array(await res.arrayBuffer());
 }
 
 async function fetchLang(lang: string, entry: Entry) {
-	if (await isValid(lang, entry)) {
+	const dir = new URL(`${lang}/`, cacheDir);
+	const { extraLicense } = entry;
+	const wanted: [name: string, hash: string][] = tarballFiles(entry).map(
+		([name, , hash]) => [name, hash],
+	);
+	if (extraLicense) wanted.push([extraLicense.file, extraLicense.sha256]);
+	const missing: string[] = [];
+	for (const [name, hash] of wanted) {
+		if (!(await isCached(dir, name, hash))) missing.push(name);
+	}
+	if (missing.length === 0) {
 		console.log(`${lang}: up to date`);
 		return;
 	}
-	const res = await fetch(entry.url);
-	if (!res.ok) throw new Error(`${lang}: GET ${entry.url} -> ${res.status}`);
-	const files = untar(gunzipSync(new Uint8Array(await res.arrayBuffer())));
-	const verified = (["aff", "dic"] as const).map((ext) => {
-		const bytes = files.get(`package/index.${ext}`);
-		if (!bytes) throw new Error(`${lang}: index.${ext} missing from tarball`);
-		const actual = sha256(bytes);
-		if (actual !== entry[ext]) {
-			throw new Error(
-				`${lang}: index.${ext} sha256 mismatch\n  expected ${entry[ext]}\n  actual   ${actual}`,
-			);
+
+	const writes: [name: string, bytes: Uint8Array][] = [];
+	if (tarballFiles(entry).some(([name]) => missing.includes(name))) {
+		const files = untar(gunzipSync(await download(entry.url)));
+		for (const [name, inTar, hash] of tarballFiles(entry)) {
+			const bytes = files.get(inTar);
+			if (!bytes) throw new Error(`${lang}: ${inTar} missing from tarball`);
+			verify(lang, inTar, bytes, hash);
+			writes.push([name, bytes]);
 		}
-		return [ext, bytes] as const;
-	});
-	const dir = new URL(`${lang}/`, cacheDir);
+	}
+	if (extraLicense && missing.includes(extraLicense.file)) {
+		const bytes = await download(extraLicense.url);
+		verify(lang, extraLicense.file, bytes, extraLicense.sha256);
+		writes.push([extraLicense.file, bytes]);
+	}
 	await mkdir(dir, { recursive: true });
-	for (const [ext, bytes] of verified) {
-		await writeFile(new URL(`index.${ext}`, dir), bytes);
+	for (const [name, bytes] of writes) {
+		await writeFile(new URL(name, dir), bytes);
 	}
 	console.log(`${lang}: downloaded and verified`);
 }
