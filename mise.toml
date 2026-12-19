@@ -34,6 +34,14 @@ run = "node scripts/fetch-dicts.ts"
 description = "Build the wasm package into crates/orthokit-wasm/pkg"
 run = "wasm-pack build crates/orthokit-wasm --release --target web"
 
+[tasks.build]
+description = "Build the wasm, then @orthokit/core into packages/core/dist, and check the URL patterns bundlers follow"
+depends = ["install", "build:wasm"]
+run = [
+  "pnpm --filter @orthokit/core run build",
+  "node packages/core/scripts/check-dist.ts",
+]
+
 [tasks.test]
 description = "Rust tests, the Node smoke test, and typecheck plus Vitest for @orthokit/core"
 depends = ["install", "fetch-dicts", "build:wasm"]
