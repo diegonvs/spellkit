@@ -204,6 +204,18 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(vite@8.4.4)
 
+  packages/dict-pt-br:
+    devDependencies:
+      '@orthokit/core':
+        specifier: workspace:^
+        version: link:../core
+
+  packages/dict-pt-pt:
+    devDependencies:
+      '@orthokit/core':
+        specifier: workspace:^
+        version: link:../core
+
 packages:
 
   '@biomejs/biome@2.6.11':

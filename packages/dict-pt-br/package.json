@@ -1,0 +1,29 @@
+{
+	"name": "@orthokit/dict-pt-br",
+	"version": "0.0.0",
+	"private": true,
+	"description": "pt-BR Hunspell dictionary for @orthokit/core (dictionary-pt 4.0.0, unmodified)",
+	"license": "SEE LICENSE IN LICENSE",
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./index.d.ts",
+			"default": "./index.js"
+		},
+		"./index.aff": "./index.aff",
+		"./index.dic": "./index.dic"
+	},
+	"files": [
+		"index.js",
+		"index.d.ts",
+		"index.aff",
+		"index.dic",
+		"LICENSE"
+	],
+	"peerDependencies": {
+		"@orthokit/core": "workspace:^"
+	},
+	"devDependencies": {
+		"@orthokit/core": "workspace:^"
+	}
+}
