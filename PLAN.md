@@ -199,10 +199,10 @@ There are seven phases up to v0.1 (Phase 4 ships after it), each with an accepta
 
 ### Phase 0: Foundation
 
-- [ ] Monorepo with Cargo and pnpm workspaces, `rust-toolchain.toml`, mise.toml (tool versions and tasks), strict TypeScript and ESM
-- [ ] Lint and formatting: `cargo fmt`, `clippy` and Biome
-- [ ] `LICENSE` (MIT), `NOTICE`, `CLAUDE.md` and `PLAN.md`
-- [ ] Minimal CI running lint on both sides
+- [x] Monorepo with Cargo and pnpm workspaces, `rust-toolchain.toml`, mise.toml (tool versions and tasks), strict TypeScript and ESM
+- [x] Lint and formatting: `cargo fmt`, `clippy` and Biome
+- [x] `LICENSE` (MIT), `NOTICE`, `CLAUDE.md` and `PLAN.md`
+- [x] Minimal CI running lint on both sides
 
 **Done when:** `mise run lint` passes locally and in CI.
 
@@ -210,14 +210,14 @@ There are seven phases up to v0.1 (Phase 4 ships after it), each with an accepta
 
 The PoC in `poc/` already has the wrapper, the build and three `run.sh` benchmarks that measure size, load time, memory and latency. Phase 1 promotes it into `crates/orthokit-wasm` and `bench/` instead of rewriting it.
 
-- [ ] `orthokit-wasm` crate with `Speller` (`new`, `check`, `suggest`, `add_word`)
-- [ ] Build each `Dictionary` with `new_with_hasher` and a fixed seed: the default foldhash `RandomState` reorders equal-score suggestions on every load
+- [x] `orthokit-wasm` crate with `Speller` (`new`, `check`, `suggest`, `add_word`)
+- [x] Build each `Dictionary` with `new_with_hasher` and a fixed seed: the default foldhash `RandomState` reorders equal-score suggestions on every load
 - [ ] Filter `suggest` results in the wrapper: drop a suggestion when any space-separated part is empty or fails `check`, and let the quality set decide where multi-word suggestions rank (com certeza and de repente are correct). Spellbook 0.4.2 never checks the part after the last space, so VERO’s `REP a a_` rules yield `o rtogafia`. Report it upstream with that repro and a fix that checks the last part, as Hunspell’s replchars does (suggestmgr.cxx). The fix also re-enables the ngram fallback that the junk splits suppress: top 3 rises from 86.7% to 88.3%, but native suggest p95 rises from 17 to 115 ms.
-- [ ] `mise run build:wasm`: wasm-pack 0.15.2, with the wasm-opt flags in the crate's Cargo.toml metadata
-- [ ] Rust tests with a pt-BR golden set (correct words, misspelled words and expected suggestions)
-- [ ] Suggestion quality set: about 100 common pt-BR misspellings with the expected correction, scored as top-1 and top-3 hit rate on every build
-- [ ] Smoke test in Node loading the generated `.wasm`
-- [ ] Measure and record: `.wasm` size (raw and gzipped), time to build the pt-BR dictionary, memory used
+- [x] `mise run build:wasm`: wasm-pack 0.15.2, with the wasm-opt flags in the crate's Cargo.toml metadata
+- [x] Rust tests with a pt-BR golden set (correct words, misspelled words and expected suggestions)
+- [x] Suggestion quality set: about 100 common pt-BR misspellings with the expected correction, scored as top-1 and top-3 hit rate on every build
+- [x] Smoke test in Node loading the generated `.wasm`
+- [x] Measure and record: `.wasm` size (raw and gzipped), time to build the pt-BR dictionary, memory used
 
 **Done when:** `check('ortografia') === true`, `check('ortogafia') === false` and the suggestions for `ortogafia` include `ortografia`, all through wasm. At least 80% of the quality set has the expected correction in the top 3 after filtering (PoC quality set of 120 typos: 86.7% filtered, 85.0% on the held-out half; Hunspell on the same files: 89.2%). Measurements go in `bench/README.md`.
 
@@ -289,7 +289,7 @@ Hunspell conformance is Spellbook’s job: it already passes [almost all of the 
 Portuguese cases that must be in the golden set from Phase 1:
 
 - Hyphenated words and clitics: `guarda-chuva`, `dar-lhe`, `fazia-se`, `dá-lo`
-- Differences between variants: `fato` vs `facto`, `registro` vs `registo`
+- Differences between variants, with words only one dictionary accepts: `casa-de-banho` (pt-PT only) and `contato` (pt-BR only). pt-BR VERO also accepts `facto`, `registo` and `contacto`, so those pairs do not tell the variants apart.
 - 1990 Orthographic Agreement: `dict-pt-pt` uses Natura’s post-Agreement dictionary, so `ação` is correct and the pre-Agreement `acção` is flagged
 - Sentence-initial capitals and proper nouns: `Lisboa`, `São Paulo`
 - NFD text pasted from PDFs
