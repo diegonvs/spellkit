@@ -35,11 +35,13 @@ description = "Build the wasm package into crates/orthokit-wasm/pkg"
 run = "wasm-pack build crates/orthokit-wasm --release --target web"
 
 [tasks.test]
-description = "Rust tests and the Node smoke test against the built wasm"
-depends = ["fetch-dicts", "build:wasm"]
+description = "Rust tests, the Node smoke test, and typecheck plus Vitest for @orthokit/core"
+depends = ["install", "fetch-dicts", "build:wasm"]
 run = [
   "cargo test --workspace -- --nocapture",
   "node --test crates/orthokit-wasm/smoke/smoke.test.ts",
+  "pnpm --filter @orthokit/core run typecheck",
+  "pnpm --filter @orthokit/core run test",
 ]
 
 [tasks.check-size]
