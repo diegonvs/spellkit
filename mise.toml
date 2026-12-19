@@ -25,3 +25,7 @@ run = [
   "cargo fmt --all",
   "pnpm exec biome check --write",
 ]
+
+[tasks.fetch-dicts]
+description = "Download the pinned dictionaries into .cache/dicts and verify their SHA-256"
+run = "node scripts/fetch-dicts.ts"
