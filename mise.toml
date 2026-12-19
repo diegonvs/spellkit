@@ -41,3 +41,13 @@ run = [
   "cargo test --workspace -- --nocapture",
   "node --test crates/orthokit-wasm/smoke/smoke.test.ts",
 ]
+
+[tasks.check-size]
+description = "Fail when the gzipped .wasm is over the 300 KB budget"
+depends = ["build:wasm"]
+run = "node bench/check-size.ts"
+
+[tasks.bench]
+description = "Measure the wasm build and print one JSON line"
+depends = ["fetch-dicts", "build:wasm"]
+run = "node bench/bench.ts"
