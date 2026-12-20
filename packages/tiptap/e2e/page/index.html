@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>orthokit tiptap e2e</title>
+<link rel="icon" href="data:,">
+<style>
+  .orthokit-misspelling { text-decoration: underline wavy red; }
+  .orthokit-menu { background: white; border: 1px solid #888; }
+  .orthokit-menu-item-active { background: #cde; }
+  #editor { width: 640px; }
+</style>
+<script type="importmap">{ "imports": { "@orthokit/core": "/core/index.js" } }</script>
+<script>
+  window.probes = {
+    longtaskApi: PerformanceObserver.supportedEntryTypes.includes("longtask"),
+    longtasks: [],
+    lags: [],
+  };
+  if (window.probes.longtaskApi) {
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) window.probes.longtasks.push({ start: e.startTime, duration: e.duration });
+    }).observe({ type: "longtask", buffered: true });
+  }
+  let last = performance.now();
+  setInterval(() => {
+    const now = performance.now();
+    if (now - last - 10 > 50) window.probes.lags.push({ start: last, duration: now - last - 10 });
+    last = now;
+  }, 10);
+</script>
+<script type="module">
+  import "/app/app.js";
+
+  window.pageReady = true;
+</script>
+</head>
+<body>
+<div id="editor"></div>
+</body>
+</html>

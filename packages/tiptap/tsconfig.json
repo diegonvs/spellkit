@@ -2,7 +2,10 @@
 	"extends": "../../tsconfig.base.json",
 	"compilerOptions": {
 		"allowImportingTsExtensions": true,
-		"paths": { "@orthokit/core": ["../core/src/index.ts"] }
+		"paths": {
+			"@orthokit/core": ["../core/src/index.ts"],
+			"@orthokit/tiptap": ["./src/index.ts"]
+		}
 	},
 	"include": [
 		"src",
@@ -10,6 +13,8 @@
 		"vitest.config.ts",
 		"tsdown.config.ts",
 		"playwright.config.ts",
-		"e2e"
+		"e2e/*.spec.ts",
+		"e2e/globals.d.ts",
+		"e2e/page/app.ts"
 	]
 }

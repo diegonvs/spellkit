@@ -15,7 +15,9 @@
 	"scripts": {
 		"build": "tsdown",
 		"typecheck": "tsc -p .",
-		"test": "vitest run"
+		"test": "vitest run",
+		"build:e2e": "tsdown -c tsdown.e2e.config.ts",
+		"e2e": "pnpm run build:e2e && playwright test"
 	},
 	"peerDependencies": {
 		"@orthokit/core": "workspace:^",
