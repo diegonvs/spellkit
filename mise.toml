@@ -68,6 +68,11 @@ description = "Playwright tests of the built package in chromium, firefox and we
 depends = ["install", "fetch-dicts", "build"]
 run = "pnpm --filter @orthokit/core exec playwright test"
 
+[tasks."e2e:bundlers"]
+description = "Pack core and dict-pt-br, install them into fresh Vite 8 and webpack 5 apps with no config, and check a word in Chromium (dev, build, production)"
+depends = ["install", "build"]
+run = "node scripts/e2e-bundlers.ts"
+
 [tasks.check-size]
 description = "Fail when the gzipped .wasm is over the 300 KB budget"
 depends = ["build:wasm"]
