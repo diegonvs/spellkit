@@ -92,7 +92,10 @@ export function createScheduler({
 				jobs.map(async ({ id, text, lang }) => {
 					const misspellings = await spellchecker
 						.checkText(text, lang === undefined ? {} : { lang })
-						.catch(() => null);
+						.catch((error: unknown) => {
+							console.error("[orthokit] checkText failed", error);
+							return null;
+						});
 					if (!destroyed)
 						dispatchMeta(host, { type: "result", id, misspellings });
 				}),

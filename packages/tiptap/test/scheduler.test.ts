@@ -166,6 +166,7 @@ describe("scheduler", () => {
 	});
 
 	it("leaves a block without underlines when its language has no dictionary, and does not retry", async () => {
+		const error = vi.spyOn(console, "error").mockImplementation(() => {});
 		const h = harness(doc(pLang("en", "hello"), p("erroo")), {
 			wrong: ["erroo"],
 			unknownLangs: ["en"],
@@ -175,6 +176,8 @@ describe("scheduler", () => {
 		expect(h.spell().dirty).toEqual([]);
 		await vi.advanceTimersByTimeAsync(DEBOUNCE * 5);
 		expect(h.calls).toHaveLength(2);
+		expect(error).toHaveBeenCalledTimes(1);
+		error.mockRestore();
 	});
 
 	it("rechecks every block after the language changes", async () => {
