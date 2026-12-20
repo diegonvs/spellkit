@@ -11,12 +11,13 @@ description = "Install npm dependencies"
 run = "pnpm install --frozen-lockfile"
 
 [tasks.lint]
-description = "cargo fmt --check, clippy, Biome"
-depends = ["install"]
+description = "cargo fmt --check, clippy, Biome, tsc over scripts/ and bench/ (needs the wasm package for its types)"
+depends = ["install", "build:wasm"]
 run = [
   "cargo fmt --all --check",
   "cargo clippy --workspace --all-targets -- -D warnings",
   "pnpm exec biome check",
+  "pnpm exec tsc -p tsconfig.scripts.json",
 ]
 
 [tasks.fmt]
