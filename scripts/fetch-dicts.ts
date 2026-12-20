@@ -47,34 +47,22 @@ async function download(url: string) {
 
 async function fetchLang(lang: string, entry: Entry) {
 	const dir = new URL(`${lang}/`, cacheDir);
-	const { extraLicense } = entry;
-	const wanted: [name: string, hash: string][] = tarballFiles(entry).map(
-		([name, , hash]) => [name, hash],
+	const files = tarballFiles(entry);
+	const cached = await Promise.all(
+		files.map(([name, , hash]) => isCached(dir, name, hash)),
 	);
-	if (extraLicense) wanted.push([extraLicense.file, extraLicense.sha256]);
-	const missing: string[] = [];
-	for (const [name, hash] of wanted) {
-		if (!(await isCached(dir, name, hash))) missing.push(name);
-	}
-	if (missing.length === 0) {
+	if (cached.every(Boolean)) {
 		console.log(`${lang}: up to date`);
 		return;
 	}
 
+	const inTarball = untar(gunzipSync(await download(entry.url)));
 	const writes: [name: string, bytes: Uint8Array][] = [];
-	if (tarballFiles(entry).some(([name]) => missing.includes(name))) {
-		const files = untar(gunzipSync(await download(entry.url)));
-		for (const [name, inTar, hash] of tarballFiles(entry)) {
-			const bytes = files.get(inTar);
-			if (!bytes) throw new Error(`${lang}: ${inTar} missing from tarball`);
-			verify(lang, inTar, bytes, hash);
-			writes.push([name, bytes]);
-		}
-	}
-	if (extraLicense && missing.includes(extraLicense.file)) {
-		const bytes = await download(extraLicense.url);
-		verify(lang, extraLicense.file, bytes, extraLicense.sha256);
-		writes.push([extraLicense.file, bytes]);
+	for (const [name, inTar, hash] of files) {
+		const bytes = inTarball.get(inTar);
+		if (!bytes) throw new Error(`${lang}: ${inTar} missing from tarball`);
+		verify(lang, inTar, bytes, hash);
+		writes.push([name, bytes]);
 	}
 	await mkdir(dir, { recursive: true });
 	for (const [name, bytes] of writes) {

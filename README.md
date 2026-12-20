@@ -51,7 +51,7 @@ tests (`mise run e2e`) need the browsers:
 | Package                | Language | Upstream                     | `license` field          |
 | ---------------------- | -------- | ---------------------------- | ------------------------ |
 | `@orthokit/dict-pt-br` | pt-BR    | `dictionary-pt` 4.0.0 (VERO) | `SEE LICENSE IN LICENSE` |
-| `@orthokit/dict-pt-pt` | pt-PT    | `dictionary-pt-pt` 2.0.0     | `MPL-1.1`                |
+| `@orthokit/dict-pt-pt` | pt-PT    | `dictionary-pt-pt` 2.0.0     | `SEE LICENSE IN LICENSE` |
 
 Each package carries the upstream `.aff`, `.dic` and license file byte for byte, and a
 README with the tarball URL and SHA-256 hashes. The default export is

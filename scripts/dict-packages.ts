@@ -14,14 +14,7 @@ const cached = (lang: string, name: string) =>
 	readFileSync(new URL(`${lang}/${name}`, cacheDir));
 
 function packageJson(lang: string, entry: Entry): string {
-	const files = [
-		"index.js",
-		"index.d.ts",
-		"index.aff",
-		"index.dic",
-		"LICENSE",
-		...(entry.extraLicense ? [entry.extraLicense.file] : []),
-	];
+	const files = ["index.js", "index.d.ts", "index.aff", "index.dic", "LICENSE"];
 	return `${JSON.stringify(
 		{
 			name: entry.package,
@@ -58,7 +51,6 @@ export default dictionary;
 `;
 
 function readme(lang: string, entry: Entry): string {
-	const extra = entry.extraLicense;
 	return `# ${entry.package}
 
 The ${lang} Hunspell dictionary for [\`@orthokit/core\`](../core), with the
@@ -97,17 +89,15 @@ in. Nothing in them is edited. This README, \`package.json\`, \`index.js\` and
 Package license field: \`${entry.packageLicense}\`.
 
 ${entry.licenseNote}
-${extra ? `\n\`${extra.file}\` is the Mozilla Public License 1.1 from ${extra.url}\n(SHA-256 \`${extra.sha256}\`).\n` : ""}`;
+`;
 }
 
 function render(lang: string, entry: Entry): Files {
-	const extra = entry.extraLicense;
 	return {
 		"package.json": packageJson(lang, entry),
 		"index.js": indexJs(lang),
 		"index.d.ts": indexDts,
 		LICENSE: cached(lang, "license"),
-		...(extra && { [extra.file]: cached(lang, extra.file) }),
 		"README.md": readme(lang, entry),
 	};
 }
