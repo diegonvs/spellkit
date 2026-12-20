@@ -173,6 +173,41 @@ test("choosing a suggestion in the menu replaces the word, and one undo restores
 	expect(await text(page)).toBe("A ortogafia correta.");
 });
 
+test("suggestions of the underlined words are fetched while idle, so the menu opens from the cache", async ({
+	page,
+}) => {
+	await setup(page, { content: "<p>A ortogafia correta.</p>" });
+	await expectUnderlined(page, ["ortogafia"]);
+	await expect
+		.poll(() => page.evaluate(() => window.suggestedWords))
+		.toEqual(["ortogafia"]);
+
+	await page.locator(".orthokit-misspelling").click({ button: "right" });
+	await expect(page.locator(".orthokit-menu")).toBeVisible();
+	expect(await page.evaluate(() => window.suggestedWords)).toEqual([
+		"ortogafia",
+	]);
+});
+
+test("the blocks on screen are checked first", async ({ page }) => {
+	const content = Array.from(
+		{ length: 50 },
+		(_, i) => `<p>Parágrafo ${i + 1} com ortogafia.</p>`,
+	).join("");
+	await page.evaluate(async (html) => {
+		await window.setup({ content: html });
+		window.scrollTo(0, document.body.scrollHeight);
+	}, content);
+	await expect
+		.poll(() => page.evaluate(() => window.checkedTexts.length))
+		.toBe(50);
+	const order = (await page.evaluate(() => window.checkedTexts)).map((t) =>
+		Number(/Parágrafo (\d+)/.exec(t)?.[1]),
+	);
+	expect(Math.min(...order.slice(0, 10))).toBeGreaterThan(25);
+	expect(order.indexOf(50)).toBeLessThan(order.indexOf(1));
+});
+
 test("the menu works from the keyboard: arrows, Enter and Escape", async ({
 	page,
 }) => {

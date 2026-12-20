@@ -42,8 +42,13 @@ window.setup = async ({
 		new Promise((resolve) => setTimeout(resolve, ms));
 	window.answers = 0;
 	window.checkedTexts = [];
+	window.suggestedWords = [];
 	const spellchecker = {
 		...real,
+		suggest: (...args: Parameters<typeof real.suggest>) => {
+			window.suggestedWords.push(args[0]);
+			return real.suggest(...args);
+		},
 		checkText: async (...args: Parameters<typeof real.checkText>) => {
 			window.checkedTexts.push(args[0]);
 			const found = await real.checkText(...args);

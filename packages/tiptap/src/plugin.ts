@@ -31,9 +31,8 @@ function visibleRange(view: EditorView): [number, number] | null {
 		view.dom.ownerDocument.documentElement.clientHeight,
 	);
 	if (bottom <= top) return [0, 0];
-	const left = box.left + box.width / 2;
-	const first = view.posAtCoords({ left, top: top + 1 });
-	const last = view.posAtCoords({ left, top: bottom - 1 });
+	const first = view.posAtCoords({ left: box.left + 1, top: top + 1 });
+	const last = view.posAtCoords({ left: box.right - 1, top: bottom - 1 });
 	return first && last ? [first.pos, last.pos] : null;
 }
 

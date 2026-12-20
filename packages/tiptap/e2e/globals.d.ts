@@ -25,6 +25,7 @@ declare global {
 		/** checkText answers delivered to the plugin so far. */
 		answers: number;
 		checkedTexts: string[];
+		suggestedWords: string[];
 		probes: { longtaskApi: boolean; longtasks: Probe[]; lags: Probe[] };
 		pageReady: boolean;
 	}
