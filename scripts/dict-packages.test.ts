@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -70,8 +70,9 @@ for (const [lang, entry] of Object.entries(manifest)) {
 		}
 	});
 
-	test(`${lang}: index.d.ts types the export as core's DictionarySource`, () => {
+	test(`${lang}: index.d.ts types the export as core's DictionarySource`, (t) => {
 		const tmp = mkdtempSync(join(tmpdir(), "orthokit-types-"));
+		t.after(() => rmSync(tmp, { recursive: true, force: true }));
 		writeFileSync(
 			join(tmp, "check.ts"),
 			[
