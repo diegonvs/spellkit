@@ -45,11 +45,12 @@ description = "Build the wasm package into crates/orthokit-wasm/pkg"
 run = "wasm-pack build crates/orthokit-wasm --release --target web"
 
 [tasks.build]
-description = "Build the wasm, then @orthokit/core into packages/core/dist, check the URL patterns bundlers follow, and fill packages/dict-* with their dictionaries"
+description = "Build the wasm, then @orthokit/core into packages/core/dist, check the URL patterns bundlers follow, build @orthokit/tiptap into packages/tiptap/dist, and fill packages/dict-* with their dictionaries"
 depends = ["install", "build:wasm", "build:dicts"]
 run = [
   "pnpm --filter @orthokit/core run build",
   "node packages/core/scripts/check-dist.ts",
+  "pnpm --filter @orthokit/tiptap run build",
 ]
 
 [tasks.test]
