@@ -1,0 +1,36 @@
+{
+	"name": "@orthokit/tiptap",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"engines": {
+		"node": ">=22"
+	},
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		}
+	},
+	"scripts": {
+		"build": "tsdown",
+		"typecheck": "tsc -p .",
+		"test": "vitest run"
+	},
+	"peerDependencies": {
+		"@orthokit/core": "workspace:^",
+		"@tiptap/core": "^3",
+		"@tiptap/pm": "^3"
+	},
+	"devDependencies": {
+		"@orthokit/core": "workspace:*",
+		"@tiptap/core": "3.35.3",
+		"@tiptap/pm": "3.35.3",
+		"@tiptap/starter-kit": "3.35.3",
+		"tsdown": "0.23.10",
+		"vitest": "5.1.2"
+	},
+	"files": [
+		"dist"
+	]
+}

@@ -1,0 +1,15 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		"allowImportingTsExtensions": true,
+		"paths": { "@orthokit/core": ["../core/src/index.ts"] }
+	},
+	"include": [
+		"src",
+		"test",
+		"vitest.config.ts",
+		"tsdown.config.ts",
+		"playwright.config.ts",
+		"e2e"
+	]
+}
