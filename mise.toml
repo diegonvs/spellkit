@@ -30,24 +30,35 @@ run = [
 description = "Download the pinned dictionaries into .cache/dicts and verify their SHA-256"
 run = "node scripts/fetch-dicts.ts"
 
+[tasks.dict-packages]
+description = "Regenerate packages/dict-* (package.json, index.js, index.d.ts, LICENSE, README.md) from scripts/dicts.json"
+depends = ["fetch-dicts"]
+run = "node scripts/dict-packages.ts"
+
+[tasks."build:dicts"]
+description = "Copy the hash-verified .aff and .dic from .cache/dicts into packages/dict-*"
+depends = ["fetch-dicts"]
+run = "node scripts/dict-packages.ts copy"
+
 [tasks."build:wasm"]
 description = "Build the wasm package into crates/orthokit-wasm/pkg"
 run = "wasm-pack build crates/orthokit-wasm --release --target web"
 
 [tasks.build]
-description = "Build the wasm, then @orthokit/core into packages/core/dist, and check the URL patterns bundlers follow"
-depends = ["install", "build:wasm"]
+description = "Build the wasm, then @orthokit/core into packages/core/dist, check the URL patterns bundlers follow, and fill packages/dict-* with their dictionaries"
+depends = ["install", "build:wasm", "build:dicts"]
 run = [
   "pnpm --filter @orthokit/core run build",
   "node packages/core/scripts/check-dist.ts",
 ]
 
 [tasks.test]
-description = "Rust tests, the Node smoke test, and typecheck plus Vitest for @orthokit/core"
-depends = ["install", "fetch-dicts", "build:wasm"]
+description = "Rust tests, the Node smoke test, the dictionary package tests, and typecheck plus Vitest for @orthokit/core"
+depends = ["install", "fetch-dicts", "build:wasm", "build:dicts"]
 run = [
   "cargo test --workspace -- --nocapture",
   "node --test crates/orthokit-wasm/smoke/smoke.test.ts",
+  "node --test scripts/dict-packages.test.ts",
   "pnpm --filter @orthokit/core run typecheck",
   "pnpm --filter @orthokit/core run test",
 ]
@@ -56,6 +67,11 @@ run = [
 description = "Playwright tests of the built package in chromium, firefox and webkit (pass --project=NAME to pick one)"
 depends = ["install", "fetch-dicts", "build"]
 run = "pnpm --filter @orthokit/core exec playwright test"
+
+[tasks."e2e:bundlers"]
+description = "Pack core and dict-pt-br, install them into fresh Vite 8 and webpack 5 apps with no config, and check a word in Chromium (dev, build, production)"
+depends = ["install", "build"]
+run = "node scripts/e2e-bundlers.ts"
 
 [tasks.check-size]
 description = "Fail when the gzipped .wasm is over the 300 KB budget"

@@ -1,0 +1,30 @@
+{
+	"name": "@orthokit/dict-pt-pt",
+	"version": "0.0.0",
+	"private": true,
+	"description": "pt-PT Hunspell dictionary for @orthokit/core (dictionary-pt-pt 2.0.0, unmodified)",
+	"license": "MPL-1.1",
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./index.d.ts",
+			"default": "./index.js"
+		},
+		"./index.aff": "./index.aff",
+		"./index.dic": "./index.dic"
+	},
+	"files": [
+		"index.js",
+		"index.d.ts",
+		"index.aff",
+		"index.dic",
+		"LICENSE",
+		"LICENSE-MPL-1.1"
+	],
+	"peerDependencies": {
+		"@orthokit/core": "workspace:^"
+	},
+	"devDependencies": {
+		"@orthokit/core": "workspace:^"
+	}
+}

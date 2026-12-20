@@ -6,3 +6,5 @@ dist
 .cache
 test-results
 playwright-report
+/packages/dict-*/index.aff
+/packages/dict-*/index.dic

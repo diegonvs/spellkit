@@ -233,10 +233,10 @@ The PoC in `poc/` already has the wrapper, the build and three `run.sh` benchmar
 
 ### Phase 3: Dictionary packages
 
-- [ ] `scripts/fetch-dicts.ts` downloads pinned versions and verifies SHA-256
-- [ ] `@orthokit/dict-pt-br` and `@orthokit/dict-pt-pt`, each with its original `LICENSE` and a provenance `README`
-- [ ] en-US is not packaged: the README shows how to load the files of wooorm’s `dictionary-en`
-- [ ] Default export `{ lang, aff, dic }` with URLs that work in Vite and webpack 5
+- [x] `scripts/fetch-dicts.ts` downloads pinned versions and verifies SHA-256
+- [x] `@orthokit/dict-pt-br` and `@orthokit/dict-pt-pt`, each with its original `LICENSE` and a provenance `README`
+- [x] en-US is not packaged: the README shows how to load the files of wooorm’s `dictionary-en`
+- [x] Default export `{ lang, aff, dic }` with URLs that work in Vite and webpack 5
 
 **Done when:** an empty Vite app installs core + dict-pt-br and checks a word with no extra configuration.
 
