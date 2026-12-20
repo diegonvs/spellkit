@@ -15,15 +15,15 @@ The full plan is in PLAN.md.
 - Download the pinned dictionaries and their license files into `.cache/dicts` (hash-checked, no-op when valid): `mise run fetch-dicts`
 - Regenerate the committed files of `packages/dict-*` (package.json, index.js, index.d.ts, LICENSE, README.md) from `scripts/dicts.json`: `mise run dict-packages`. Copy the hash-verified .aff and .dic into them (not committed): `mise run build:dicts`; `mise run build` does it too.
 - Build the wasm into `crates/orthokit-wasm/pkg`: `mise run build:wasm`
-- Test (installs, fetches dictionaries, builds the wasm, runs `cargo test`, the Node smoke test, then `scripts/dict-packages.test.ts`, then typecheck and Vitest for `packages/core`): `mise run test`
-- Build the wasm, then `packages/core/dist` with tsdown (the worker is its own entry, the .wasm is copied in), and check the `new Worker(new URL(...))` and `new URL(..., import.meta.url)` patterns: `mise run build`
-- Playwright e2e of the built package in Chromium, Firefox and WebKit (builds first; `mise run e2e -- --project=webkit` runs one): `mise run e2e`. Install the browsers once with `pnpm --filter @orthokit/core exec playwright install chromium webkit firefox` (add `--with-deps` on Linux). Firefox does not launch on the maintainer's Mac, so only CI runs it.
+- Test (installs, fetches dictionaries, builds the wasm, runs `cargo test`, the Node smoke test, then `scripts/dict-packages.test.ts`, then typecheck and Vitest for `packages/core` and `packages/tiptap`): `mise run test`
+- Build the wasm, then `packages/core/dist` with tsdown (the worker is its own entry, the .wasm is copied in), check the `new Worker(new URL(...))` and `new URL(..., import.meta.url)` patterns, then `packages/tiptap/dist`: `mise run build`
+- Playwright e2e of the built packages in Chromium, Firefox and WebKit, `packages/core` first and then `packages/tiptap` (builds first; arguments go to both runs, so `mise run e2e -- --project=webkit` runs one browser): `mise run e2e`. Install the browsers once with `pnpm --filter @orthokit/core exec playwright install chromium webkit firefox` (add `--with-deps` on Linux). Firefox does not launch on the maintainer's Mac, so only CI runs it.
 - Pack core and dict-pt-br, install the tarballs into fresh Vite 8 and webpack 5 apps in a temp dir, and check a word in Chromium (dev, build, production): `mise run e2e:bundlers`. Needs `pnpm exec playwright install chromium`. The bundler versions are pinned in `scripts/e2e-bundlers.ts`.
 - Fail when the gzipped .wasm is over budget: `mise run check-size`
 - Measure size, build time, memory and latency, one JSON line: `mise run bench` (numbers in bench/README.md)
 - Measure `@orthokit/core` in Chromium at 1x and 4x CPU, one JSON line, local only: `mise run -o interleave bench:browser 2>/dev/null` (numbers and method in bench/README.md)
 
-Vitest for one package, after `mise run build:wasm` and `mise run fetch-dicts`: `pnpm --filter @orthokit/core run test`. The browser tests are `mise run e2e`.
+Vitest for one package, after `mise run build:wasm` and `mise run fetch-dicts`: `pnpm --filter @orthokit/core run test`. `@orthokit/tiptap` needs neither (`pnpm --filter @orthokit/tiptap run test`). The browser tests are `mise run e2e`; for the tiptap page alone, after `mise run build`: `pnpm --filter @orthokit/tiptap run e2e -g TEXT` (bundles `e2e/page/app.ts` into `e2e/dist`, then runs Playwright).
 
 ## Rules
 
