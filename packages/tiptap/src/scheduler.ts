@@ -93,7 +93,9 @@ export function createScheduler({
 					const misspellings = await spellchecker
 						.checkText(text, lang === undefined ? {} : { lang })
 						.catch((error: unknown) => {
-							console.error("[orthokit] checkText failed", error);
+							if (!destroyed) {
+								console.error("[orthokit] checkText failed", error);
+							}
 							return null;
 						});
 					if (!destroyed)

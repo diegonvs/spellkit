@@ -93,6 +93,21 @@ test.describe("editing", () => {
 		await expectUnderlined(page, []);
 	});
 
+	test("undoing a correction made right after typing keeps the typing", async ({
+		page,
+	}) => {
+		await setup(page, { content: "<p>Uma frase</p>" });
+		await page.locator("#editor .tiptap").click();
+		await page.evaluate(() => {
+			window.editor.commands.setTextSelection(10);
+			window.editor.view.dispatch(window.editor.state.tr.insertText(" erors"));
+			window.editor.commands.replaceMisspelling(11, 16, "erros");
+		});
+		expect(await text(page)).toBe("Uma frase erros");
+		await page.keyboard.press("ControlOrMeta+z");
+		expect(await text(page)).toBe("Uma frase erors");
+	});
+
 	test("replacing the document checks the new content", async ({ page }) => {
 		await setup(page, { content: "<p>Uma ortogafia.</p>" });
 		await expectUnderlined(page, ["ortogafia"]);

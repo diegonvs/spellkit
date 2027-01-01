@@ -1,5 +1,6 @@
 import type { Spellchecker } from "@orthokit/core";
 import { Extension } from "@tiptap/core";
+import { closeHistory } from "@tiptap/pm/history";
 import { learnedWords } from "./learned.ts";
 import { findMisspelling } from "./misspelling.ts";
 import { createSpellcheckPlugin } from "./plugin.ts";
@@ -77,9 +78,7 @@ export const Spellcheck = Extension.create<SpellcheckOptions, InternalStorage>({
 			replaceMisspelling:
 				(from, to, text) =>
 				({ tr, dispatch }) => {
-					dispatch?.(
-						tr.insertText(text, from, to).setMeta("closeHistory", true),
-					);
+					dispatch?.(closeHistory(tr.insertText(text, from, to)));
 					return true;
 				},
 			addToDictionary:
