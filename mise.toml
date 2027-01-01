@@ -53,8 +53,18 @@ run = [
   "pnpm --filter @orthokit/tiptap run build",
 ]
 
+[tasks.demo]
+description = "Dev server of the demo site (apps/demo), with the packages built"
+depends = ["build"]
+run = "pnpm --filter @orthokit/demo run dev"
+
+[tasks."build:demo"]
+description = "Build the demo site into apps/demo/dist"
+depends = ["build"]
+run = "pnpm --filter @orthokit/demo run build"
+
 [tasks.test]
-description = "Rust tests, the Node smoke test, the dictionary package tests, typecheck of scripts/ and bench/, and typecheck plus Vitest for @orthokit/core and @orthokit/tiptap"
+description = "Rust tests, the Node smoke test, the dictionary package tests, typecheck of scripts/ and bench/, typecheck plus Vitest for @orthokit/core and @orthokit/tiptap, and typecheck plus Node tests for apps/demo"
 depends = ["install", "fetch-dicts", "build:wasm", "build:dicts"]
 run = [
   "cargo test --workspace -- --nocapture",
@@ -65,10 +75,12 @@ run = [
   "pnpm --filter @orthokit/core run test",
   "pnpm --filter @orthokit/tiptap run typecheck",
   "pnpm --filter @orthokit/tiptap run test",
+  "pnpm --filter @orthokit/demo run typecheck",
+  "pnpm --filter @orthokit/demo run test",
 ]
 
 [tasks.e2e]
-description = "Playwright tests of @orthokit/core and @orthokit/tiptap in chromium, firefox and webkit (pass --project=NAME to pick one)"
+description = "Playwright tests of @orthokit/core, @orthokit/tiptap and the demo site in chromium, firefox and webkit (pass --project=NAME to pick one)"
 depends = ["install", "fetch-dicts", "build"]
 run = "sh scripts/e2e.sh"
 
