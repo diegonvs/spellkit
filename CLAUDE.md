@@ -19,6 +19,7 @@ The full plan is in PLAN.md.
 - Build the wasm, then `packages/core/dist` with tsdown (the worker is its own entry, the .wasm is copied in), check the `new Worker(new URL(...))` and `new URL(..., import.meta.url)` patterns, then `packages/tiptap/dist`: `mise run build`
 - Dev server of the demo site in `apps/demo` (builds the packages first): `mise run demo`
 - Build the demo site into `apps/demo/dist`: `mise run build:demo`. `.github/workflows/pages.yml` deploys it to GitHub Pages on every push to main.
+- Record `docs/demo.gif` again after the demo changes (needs ffmpeg): `mise run build:demo && mise exec -- node scripts/demo-gif.ts`
 - Playwright e2e of the built packages and the demo site in Chromium, Firefox and WebKit: `packages/core`, then `packages/tiptap`, then `apps/demo` (builds first; arguments go to every run, so `mise run e2e -- --project=webkit` runs one browser): `mise run e2e`. Install the browsers once with `pnpm --filter @orthokit/core exec playwright install chromium webkit firefox` (add `--with-deps` on Linux). Firefox does not launch on the maintainer's Mac, so only CI runs it.
 - Pack core and dict-pt-br, install the tarballs into fresh Vite 8, webpack 5 and Next.js 16 apps in a temp dir, and check a word in Chromium (dev and production; webpack production only): `mise run e2e:bundlers`. Needs `pnpm exec playwright install chromium`. The bundler versions are pinned in `scripts/e2e-bundlers.ts`.
 - Fail when the gzipped .wasm is over budget: `mise run check-size`

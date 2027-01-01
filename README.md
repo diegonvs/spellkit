@@ -2,7 +2,14 @@
 
 A Hunspell-compatible spellchecker for web editors: Spellbook (Rust) compiled to
 WebAssembly, a TypeScript API in a Web Worker, and editor plugins. See
-[PLAN.md](PLAN.md) for the roadmap. Phases 0 (tooling), 1 (wasm core), 2 (`@orthokit/core`), 3 (dictionary packages) and 5 (Tiptap plugin) are in place.
+[PLAN.md](PLAN.md) for the roadmap.
+
+![Typing in the Tiptap demo: a misspelling gets an underline, the right-click menu corrects it, and pt-PT flags a word that pt-BR accepts](docs/demo.gif)
+
+`mise run demo` starts the demo site on your machine. It has a textarea and a Tiptap editor,
+in pt-BR, pt-PT and en-US. The source is in [apps/demo](apps/demo), and
+[textarea.ts](apps/demo/src/textarea.ts) shows how to underline words in a plain textarea
+with `checkText`.
 
 ## Setup
 
