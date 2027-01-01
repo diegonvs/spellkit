@@ -45,15 +45,16 @@ description = "Build the wasm package into crates/orthokit-wasm/pkg"
 run = "wasm-pack build crates/orthokit-wasm --release --target web"
 
 [tasks.build]
-description = "Build the wasm, then @orthokit/core into packages/core/dist, check the URL patterns bundlers follow, and fill packages/dict-* with their dictionaries"
+description = "Build the wasm, then @orthokit/core into packages/core/dist, check the URL patterns bundlers follow, build @orthokit/tiptap into packages/tiptap/dist, and fill packages/dict-* with their dictionaries"
 depends = ["install", "build:wasm", "build:dicts"]
 run = [
   "pnpm --filter @orthokit/core run build",
   "node packages/core/scripts/check-dist.ts",
+  "pnpm --filter @orthokit/tiptap run build",
 ]
 
 [tasks.test]
-description = "Rust tests, the Node smoke test, the dictionary package tests, typecheck of scripts/ and bench/, and typecheck plus Vitest for @orthokit/core"
+description = "Rust tests, the Node smoke test, the dictionary package tests, typecheck of scripts/ and bench/, and typecheck plus Vitest for @orthokit/core and @orthokit/tiptap"
 depends = ["install", "fetch-dicts", "build:wasm", "build:dicts"]
 run = [
   "cargo test --workspace -- --nocapture",
@@ -62,12 +63,14 @@ run = [
   "pnpm exec tsc -p tsconfig.scripts.json",
   "pnpm --filter @orthokit/core run typecheck",
   "pnpm --filter @orthokit/core run test",
+  "pnpm --filter @orthokit/tiptap run typecheck",
+  "pnpm --filter @orthokit/tiptap run test",
 ]
 
 [tasks.e2e]
-description = "Playwright tests of the built package in chromium, firefox and webkit (pass --project=NAME to pick one)"
+description = "Playwright tests of @orthokit/core and @orthokit/tiptap in chromium, firefox and webkit (pass --project=NAME to pick one)"
 depends = ["install", "fetch-dicts", "build"]
-run = "pnpm --filter @orthokit/core exec playwright test"
+run = "sh scripts/e2e.sh"
 
 [tasks."e2e:bundlers"]
 description = "Pack core and dict-pt-br, install them into fresh Vite 8 and webpack 5 apps with no config, and check a word in Chromium (dev, build, production)"

@@ -2,7 +2,7 @@
 
 A Hunspell-compatible spellchecker for web editors: Spellbook (Rust) compiled to
 WebAssembly, a TypeScript API in a Web Worker, and editor plugins. See
-[PLAN.md](PLAN.md) for the roadmap. Phases 0 (tooling), 1 (wasm core), 2 (`@orthokit/core`) and 3 (dictionary packages) are in place.
+[PLAN.md](PLAN.md) for the roadmap. Phases 0 (tooling), 1 (wasm core), 2 (`@orthokit/core`), 3 (dictionary packages) and 5 (Tiptap plugin) are in place.
 
 ## Setup
 
@@ -14,7 +14,7 @@ mise run test
 
 `mise run test` downloads the pt-BR dictionary into `.cache/dicts`, builds the
 wasm into `crates/orthokit-wasm/pkg`, then runs the Rust tests, a Node smoke
-test, and the typecheck and Vitest tests of `packages/core`. `mise run bench`
+test, and the typecheck and Vitest tests of `packages/core` and `packages/tiptap`. `mise run bench`
 and `mise run bench:browser` record timing in [bench/README.md](bench/README.md).
 
 ## Install and use
@@ -112,6 +112,150 @@ createSpellchecker({
 	],
 });
 ```
+
+## Tiptap plugin
+
+`@orthokit/tiptap` underlines misspellings in a Tiptap 3 editor. It is a Tiptap extension
+over one ProseMirror plugin, and it never owns the spellchecker, so one spellchecker can
+serve several editors. Not published yet; once it is:
+
+```sh
+npm install @orthokit/tiptap @orthokit/core @orthokit/dict-pt-br @tiptap/core @tiptap/pm
+```
+
+```ts
+import { createSpellchecker } from "@orthokit/core";
+import ptBR from "@orthokit/dict-pt-br";
+import { Spellcheck } from "@orthokit/tiptap";
+import { Editor } from "@tiptap/core";
+import StarterKit from "@tiptap/starter-kit";
+
+const spellchecker = createSpellchecker({ dictionaries: [ptBR] });
+const editor = new Editor({
+	element: document.querySelector("#editor"),
+	extensions: [
+		StarterKit,
+		Spellcheck.configure({ spellchecker, lang: "pt-BR" }),
+	],
+});
+// editor.destroy(); spellchecker.dispose();
+```
+
+Style the underline with the class of the decoration:
+
+```css
+.orthokit-misspelling {
+	text-decoration: underline wavy red;
+}
+```
+
+Edits are rechecked per textblock, 200 ms after the last keystroke, those on screen first.
+Underlines are ProseMirror decorations mapped through every transaction, so they stay on
+their word while you type. An answer for text that has changed since it was sent is
+dropped. The extension sets `spellcheck="false"` on the editable element to turn off the
+browser's own checker.
+
+### Options
+
+| Option         | Default                | Meaning                                                                               |
+| -------------- | ---------------------- | ------------------------------------------------------------------------------------- |
+| `spellchecker` | required               | A `Spellchecker` from `@orthokit/core`. The app disposes it.                          |
+| `lang`         | none                   | Default language. A node's `lang` attribute, or its nearest ancestor's, overrides it. |
+| `debounceMs`   | `200`                  | Quiet time after an edit before the changed blocks are checked.                       |
+| `contextMenu`  | `true`                 | The built-in right-click menu. `false` for your own UI.                               |
+| `className`    | `orthokit-misspelling` | Class of the underlined words.                                                        |
+
+With no `lang`, a word is accepted when any loaded dictionary accepts it. A language with
+no loaded dictionary is not checked: its text gets no underlines.
+
+### Per-node language
+
+The extension reads the `lang` attribute of a textblock or an ancestor. Tiptap's nodes have
+no such attribute, so add one with a global attribute:
+
+```ts
+import { Extension } from "@tiptap/core";
+
+const Lang = Extension.create({
+	name: "lang",
+	addGlobalAttributes() {
+		return [
+			{
+				types: ["paragraph", "heading", "blockquote"],
+				attributes: {
+					lang: {
+						default: null,
+						parseHTML: (element) => element.getAttribute("lang"),
+						renderHTML: (attrs) => (attrs.lang ? { lang: attrs.lang } : {}),
+					},
+				},
+			},
+		];
+	},
+});
+```
+
+Then `<p lang="pt-PT">contato</p>` is checked against the pt-PT dictionary, which must be in
+`createSpellchecker({ dictionaries })`.
+
+### Commands
+
+| Command                              | Effect                                                                     |
+| ------------------------------------ | -------------------------------------------------------------------------- |
+| `setSpellcheckLanguage(lang)`        | Sets the default language and rechecks the whole document.                 |
+| `replaceMisspelling(from, to, text)` | Replaces the range in one transaction, so a single undo restores the word. |
+| `addToDictionary(word)`              | `spellchecker.addWord`, then rechecks the blocks that contain the word.    |
+| `ignoreWord(word)`                   | `spellchecker.ignore` (this session), then rechecks the same blocks.       |
+
+```ts
+editor.commands.setSpellcheckLanguage("pt-PT");
+```
+
+### Context menu
+
+Right-click on an underlined word opens a menu of the suggestions, "Add to dictionary" and
+"Ignore". It is plain DOM with the classes `orthokit-menu`, `orthokit-menu-item`,
+`orthokit-menu-item-active`, `orthokit-menu-empty` and `orthokit-menu-separator`, and
+inline styles for position only. The first item has focus when it opens; Up, Down, Home and
+End move, Enter or Space chooses, Escape or Tab closes. Choosing a suggestion is one undo
+step. Suggestions of the underlined words on screen are looked up while the page is idle,
+so the menu usually opens without waiting for the worker. The labels are English.
+
+### Headless use
+
+With `contextMenu: false` the extension draws only the underlines. Ask the editor what is
+under a position and build your own UI:
+
+```ts
+const editor = new Editor({
+	extensions: [
+		StarterKit,
+		Spellcheck.configure({ spellchecker, contextMenu: false }),
+	],
+});
+
+editor.view.dom.addEventListener("contextmenu", (event) => {
+	const at = editor.view.posAtCoords({
+		left: event.clientX,
+		top: event.clientY,
+	});
+	const found = at && editor.storage.spellcheck.misspellingAt(at.pos);
+	if (!found) return;
+	event.preventDefault();
+	found.suggestions().then((list) => {
+		// show list near the pointer, then:
+		editor.commands.replaceMisspelling(
+			found.from,
+			found.to,
+			list[0] ?? found.word,
+		);
+	});
+});
+```
+
+`misspellingAt(pos)` returns `{ from, to, word, lang, suggestions() }` or `null`.
+`suggestions()` is cached per word and language, and the cache is cleared by
+`addToDictionary` and `ignoreWord`.
 
 ## License
 
