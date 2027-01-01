@@ -33,9 +33,6 @@ in. Nothing in them is edited. This README, `package.json`, `index.js` and
 
 ## License
 
-Package license field: `MPL-1.1`.
+Package license field: `SEE LICENSE IN LICENSE`.
 
-The upstream license file says the files are covered by "the (GPL/LGPL/MPL), by this order" and lists the versions "GPL Version 2", "LGPL Version 2.1" and "MPL Version 1.1". This package is distributed under MPL-1.1, the choice PLAN.md makes, and declares `MPL-1.1` in `package.json`. The full MPL 1.1 text is in `LICENSE-MPL-1.1`, next to the unmodified upstream `LICENSE`. The upstream file does not say outright that the three licenses are alternatives; the wording "at your choice" comes from the Debian copyright file for ispell.pt, which is not part of the tarball.
-
-`LICENSE-MPL-1.1` is the Mozilla Public License 1.1 from https://www.mozilla.org/media/MPL/1.1/index.txt
-(SHA-256 `f849fc26a7a99981611a3a370e83078deb617d12a45776d6c4cada4d338be469`).
+The upstream license file says the files are covered by "the (GPL/LGPL/MPL), by this order" and lists the versions "GPL Version 2", "LGPL Version 2.1" and "MPL Version 1.1". It does not say the three licenses are alternatives. This package therefore declares `SEE LICENSE IN LICENSE` in `package.json` instead of an SPDX expression, and ships the upstream file unmodified, with no separate license text.

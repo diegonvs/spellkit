@@ -25,12 +25,6 @@ for (const [lang, entry] of Object.entries(manifest)) {
 
 	test(`${lang}: LICENSE is the upstream file, unmodified`, () => {
 		assert.equal(sha256(read("LICENSE")), entry.license);
-		if (entry.extraLicense) {
-			assert.equal(
-				sha256(read(entry.extraLicense.file)),
-				entry.extraLicense.sha256,
-			);
-		}
 	});
 
 	test(`${lang}: package.json`, () => {
@@ -104,7 +98,7 @@ for (const [lang, entry] of Object.entries(manifest)) {
 		assert.equal(tsc.status, 0, tsc.stdout + tsc.stderr);
 	});
 
-	test(`${lang}: pnpm pack ships the dictionary, the licenses and the README`, () => {
+	test(`${lang}: pnpm pack ships the dictionary, the LICENSE and the README`, () => {
 		const out = execFileSync("pnpm", ["pack", "--dry-run", "--json"], {
 			cwd: dir,
 			encoding: "utf8",
@@ -120,7 +114,6 @@ for (const [lang, entry] of Object.entries(manifest)) {
 			"LICENSE",
 			"README.md",
 			"package.json",
-			...(entry.extraLicense ? [entry.extraLicense.file] : []),
 		];
 		assert.deepEqual(files.sort(), expected.sort());
 	});

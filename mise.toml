@@ -53,12 +53,13 @@ run = [
 ]
 
 [tasks.test]
-description = "Rust tests, the Node smoke test, the dictionary package tests, and typecheck plus Vitest for @orthokit/core"
+description = "Rust tests, the Node smoke test, the dictionary package tests, typecheck of scripts/ and bench/, and typecheck plus Vitest for @orthokit/core"
 depends = ["install", "fetch-dicts", "build:wasm", "build:dicts"]
 run = [
   "cargo test --workspace -- --nocapture",
   "node --test crates/orthokit-wasm/smoke/smoke.test.ts",
   "node --test scripts/dict-packages.test.ts",
+  "pnpm exec tsc -p tsconfig.scripts.json",
   "pnpm --filter @orthokit/core run typecheck",
   "pnpm --filter @orthokit/core run test",
 ]

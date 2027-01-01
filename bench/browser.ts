@@ -77,9 +77,7 @@ async function openPage(rate: number) {
 		{ rate },
 	);
 	await page.goto(`${base}/index.html`);
-	await page.waitForFunction(
-		() => (window as { pageReady?: boolean }).pageReady,
-	);
+	await page.waitForFunction(() => window.pageReady);
 	return { context, page, errors };
 }
 
@@ -141,7 +139,11 @@ async function throttleProof() {
 }
 
 async function coldStart(worker: boolean, rate: number) {
-	const runs = [];
+	const runs: {
+		readyMs: number;
+		phases: Record<string, number>;
+		errors: string[];
+	}[] = [];
 	for (let i = 0; i < COLD_RUNS; i++) {
 		const { context, page, errors } = await openPage(rate);
 		runs.push({

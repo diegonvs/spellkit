@@ -33,12 +33,13 @@ const round = (x: number, digits = 3) =>
 const sorted = (xs: number[]) => [...xs].sort((a, b) => a - b);
 const median = (xs: number[]) => {
 	const s = sorted(xs);
+	const at = (i: number) => s[i] as number;
 	const mid = s.length >> 1;
-	return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+	return s.length % 2 ? at(mid) : (at(mid - 1) + at(mid)) / 2;
 };
 // Nearest rank: the ceil(p * n)-th smallest sample.
 const percentile = (xs: number[], p: number) =>
-	sorted(xs)[Math.max(0, Math.ceil(p * xs.length) - 1)];
+	sorted(xs)[Math.max(0, Math.ceil(p * xs.length) - 1)] as number;
 
 const wasmBytes = readFileSync(WASM_PATH);
 const affBytes = read(".cache/dicts/pt-BR/index.aff");
@@ -51,7 +52,7 @@ const rows = tsvBytes
 	.split("\n")
 	.filter((line) => line !== "")
 	.map((line) => {
-		const [word, expected] = line.split("\t");
+		const [word, expected] = line.split("\t") as [string, string];
 		return { word, parts: expected.split("|").flatMap((e) => e.split(" ")) };
 	});
 
@@ -129,11 +130,11 @@ const locked = (name: string) =>
 console.log(
 	JSON.stringify({
 		machine: {
-			cpu: os.cpus()[0].model,
+			cpu: (os.cpus()[0] as os.CpuInfo).model,
 			cores: os.cpus().length,
 			memGiB: round(os.totalmem() / 2 ** 30, 1),
 			os: `${os.type()} ${os.release()} ${os.arch()}`,
-			loadAvg1m: round(os.loadavg()[0], 2),
+			loadAvg1m: round(os.loadavg()[0] as number, 2),
 		},
 		tools: {
 			node: process.version,
@@ -155,7 +156,7 @@ console.log(
 		wasm: wasmSizes(wasmBytes),
 		build: {
 			runs: LOAD_RUNS,
-			firstMs: round(buildMs[0]),
+			firstMs: round(buildMs[0] as number),
 			medianMs: round(median(buildMs)),
 			minMs: round(Math.min(...buildMs)),
 			maxMs: round(Math.max(...buildMs)),

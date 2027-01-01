@@ -3,7 +3,7 @@
 	"version": "0.0.0",
 	"private": true,
 	"description": "pt-PT Hunspell dictionary for @orthokit/core (dictionary-pt-pt 2.0.0, unmodified)",
-	"license": "MPL-1.1",
+	"license": "SEE LICENSE IN LICENSE",
 	"type": "module",
 	"exports": {
 		".": {
@@ -18,8 +18,7 @@
 		"index.d.ts",
 		"index.aff",
 		"index.dic",
-		"LICENSE",
-		"LICENSE-MPL-1.1"
+		"LICENSE"
 	],
 	"peerDependencies": {
 		"@orthokit/core": "workspace:^"

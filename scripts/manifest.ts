@@ -16,8 +16,6 @@ export interface Entry {
 	packageLicense: string;
 	/** Markdown for the README: what the upstream license file says and why `packageLicense` was chosen. */
 	licenseNote: string;
-	/** A license text that does not ship in the tarball, fetched and kept beside the upstream one. */
-	extraLicense?: { file: string; url: string; sha256: string };
 }
 
 export const root = new URL("../", import.meta.url);

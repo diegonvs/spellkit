@@ -10,7 +10,7 @@ The full plan is in PLAN.md.
 
 - Install tools: `mise install` (versions in mise.toml and rust-toolchain.toml)
 - Install npm dependencies: `mise run install`
-- Lint: `mise run lint` (cargo fmt --check, clippy -D warnings, Biome)
+- Lint: `mise run lint` (cargo fmt --check, clippy -D warnings, Biome). Type checking runs in `mise run test`, after the wasm build, because `bench/bench.ts` and core import the wasm package's generated types.
 - Format: `mise run fmt`
 - Download the pinned dictionaries and their license files into `.cache/dicts` (hash-checked, no-op when valid): `mise run fetch-dicts`
 - Regenerate the committed files of `packages/dict-*` (package.json, index.js, index.d.ts, LICENSE, README.md) from `scripts/dicts.json`: `mise run dict-packages`. Copy the hash-verified .aff and .dic into them (not committed): `mise run build:dicts`; `mise run build` does it too.
