@@ -31,6 +31,7 @@ declare global {
 		checkedTexts: string[];
 		suggestedWords: string[];
 		compositionEnds: number;
+		contextMenuEvent?: string;
 		probes: { longtaskApi: boolean; longtasks: Probe[]; lags: Probe[] };
 		pageReady: boolean;
 	}

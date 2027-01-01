@@ -279,9 +279,29 @@ test.describe("menu", () => {
 		await setup(page, { content: "<p>A ortogafia correta.</p>" });
 		await expectUnderlined(page, ["ortogafia"]);
 		await page.locator("#editor .tiptap").click();
-		await page.evaluate(() => window.editor.commands.setTextSelection(6));
+		await page.evaluate(() => {
+			window.editor.commands.setTextSelection(6);
+			window.addEventListener(
+				"contextmenu",
+				(event) => {
+					const { button, ctrlKey, clientX, clientY } = event;
+					const { pointerType } = event as PointerEvent;
+					window.contextMenuEvent = JSON.stringify({
+						button,
+						ctrlKey,
+						clientX,
+						clientY,
+						pointerType,
+					});
+				},
+				true,
+			);
+		});
 		await page.keyboard.press("Shift+F10");
-		await expect(menu(page)).toBeVisible();
+		await page.waitForTimeout(500);
+		const event = await page.evaluate(() => window.contextMenuEvent);
+		test.skip(!event, "this browser build sends no contextmenu event");
+		await expect(menu(page), event).toBeVisible();
 	});
 
 	test("does not change a read-only editor", async ({ page }) => {
