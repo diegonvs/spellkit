@@ -250,9 +250,9 @@ The PoC in `poc/` already has the wrapper, the build and three `run.sh` benchmar
 
 ### Phase 5: Tiptap plugin
 
-- [ ] Tiptap extension over a ProseMirror plugin with a `DecorationSet`, remapped on every transaction
-- [ ] `setSpellcheckLanguage`, `addToDictionary` and `ignoreWord` commands
-- [ ] Per-node language, read from the `lang` attribute
+- [x] Tiptap extension over a ProseMirror plugin with a `DecorationSet`, remapped on every transaction
+- [x] `setSpellcheckLanguage`, `addToDictionary` and `ignoreWord` commands
+- [x] Per-node language, read from the `lang` attribute
 
 **Done when:** suggestions applied from the menu go into the undo history and decorations do not “jump” when typing mid-paragraph.
 
