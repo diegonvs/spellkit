@@ -153,9 +153,6 @@ test("Tiptap: a suggestion replaces the word and undo restores it", async ({
 }) => {
 	await openTab(page, "Tiptap");
 	await write(page, "Tiptap", "Um erors aqui.");
-	// A person's pause. prosemirror-history merges edits under 500 ms apart, and
-	// @orthokit/tiptap does not close the history group before it replaces a word.
-	await page.waitForTimeout(600);
 	await underlined(page, "Tiptap")
 		.filter({ hasText: "erors" })
 		.click({ button: "right" });

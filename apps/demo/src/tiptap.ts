@@ -49,23 +49,6 @@ function timed(
 	};
 }
 
-/** The built-in menu opens at the pointer; this keeps it inside a narrow screen. */
-function keepMenuOnScreen(): () => void {
-	const observer = new MutationObserver((records) => {
-		for (const node of records.flatMap((record) => [...record.addedNodes])) {
-			if (!(node instanceof HTMLElement) || !node.matches(".orthokit-menu")) {
-				continue;
-			}
-			const wanted = Number.parseFloat(node.style.left);
-			node.style.left = "0px";
-			const edge = scrollX + document.documentElement.clientWidth - 8;
-			node.style.left = `${Math.min(wanted, edge - node.offsetWidth)}px`;
-		}
-	});
-	observer.observe(document.body, { childList: true });
-	return () => observer.disconnect();
-}
-
 export const mountTiptap: Mount = ({
 	field,
 	spellchecker,
@@ -95,10 +78,8 @@ export const mountTiptap: Mount = ({
 		},
 		onUpdate: ({ editor }) => onText(toText(editor)),
 	});
-	const release = keepMenuOnScreen();
 
 	return () => {
-		release();
 		editor.destroy();
 		field.replaceChildren();
 	};

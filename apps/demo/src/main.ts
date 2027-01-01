@@ -1,6 +1,5 @@
 import { createSpellchecker, type Spellchecker } from "@orthokit/core";
 import { LANGUAGES } from "./languages.ts";
-import { silence } from "./silence.ts";
 import {
 	type AppState,
 	LANGUAGE_CODES,
@@ -82,23 +81,24 @@ function mount() {
 	unmount();
 	const current = session;
 	current.report = "";
-	const view = silence(current.checker);
+	let mounted = true;
 	const remove = VIEWS[state.tab]({
 		field,
 		below,
-		spellchecker: view.spellchecker,
+		spellchecker: current.checker,
 		lang: state.lang,
 		text: state.text,
 		onText: (text) => {
 			state = { ...state, text };
 		},
 		report: (message) => {
+			if (!mounted) return;
 			current.report = message;
 			showStatus();
 		},
 	});
 	unmount = () => {
-		view.release();
+		mounted = false;
 		remove();
 	};
 	showStatus();
