@@ -2,8 +2,6 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 export interface Entry {
-	/** npm name of the package generated from this entry. */
-	package: string;
 	/** npm name and version of the upstream tarball. */
 	upstream: string;
 	version: string;
@@ -12,6 +10,12 @@ export interface Entry {
 	aff: string;
 	dic: string;
 	license: string;
+}
+
+/** An entry that also becomes a `packages/dict-*` package. */
+export interface PackagedEntry extends Entry {
+	/** npm name of the package generated from this entry. */
+	package: string;
 	/** The `license` field of the generated package.json. */
 	packageLicense: string;
 	/** Markdown for the README: what the upstream license file says and why `packageLicense` was chosen. */
@@ -20,8 +24,13 @@ export interface Entry {
 
 export const root = new URL("../", import.meta.url);
 export const cacheDir = new URL(".cache/dicts/", root);
-export const manifest: Record<string, Entry> = JSON.parse(
+export const manifest: Record<string, Entry | PackagedEntry> = JSON.parse(
 	readFileSync(new URL("scripts/dicts.json", root), "utf8"),
+);
+export const packaged: Record<string, PackagedEntry> = Object.fromEntries(
+	Object.entries(manifest).filter(
+		(pair): pair is [string, PackagedEntry] => "package" in pair[1],
+	),
 );
 
 export const sha256 = (bytes: Uint8Array) =>

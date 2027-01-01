@@ -20,5 +20,13 @@
 		"license": "a5d807381c41a7186b235f17cdf472f53d83831cb05a2bae3c44581cc818570c",
 		"packageLicense": "SEE LICENSE IN LICENSE",
 		"licenseNote": "The upstream license file says the files are covered by \"the (GPL/LGPL/MPL), by this order\" and lists the versions \"GPL Version 2\", \"LGPL Version 2.1\" and \"MPL Version 1.1\". It does not say the three licenses are alternatives. This package therefore declares `SEE LICENSE IN LICENSE` in `package.json` instead of an SPDX expression, and ships the upstream file unmodified, with no separate license text."
+	},
+	"en-US": {
+		"upstream": "dictionary-en",
+		"version": "4.0.0",
+		"url": "https://registry.npmjs.org/dictionary-en/-/dictionary-en-4.0.0.tgz",
+		"aff": "8ae1f19d4840d957728ad90555d5a8dff6cc5c046279c95ff0c00fc0a0136c7b",
+		"dic": "f0b1a234bd178bdd01875b2a392a9647f888b8fe879f79c52aae62c2759b3647",
+		"license": "2a7e8d8ae9e8facc84818546ae2a8d83aec5e9c80a675ff789acd1c338b53b3d"
 	}
 }
