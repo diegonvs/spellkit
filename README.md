@@ -12,7 +12,7 @@ mise run lint
 mise run test
 ```
 
-`mise run test` downloads the pt-BR dictionary into `.cache/dicts`, builds the
+`mise run test` downloads the dictionaries into `.cache/dicts`, builds the
 wasm into `crates/orthokit-wasm/pkg`, then runs the Rust tests, a Node smoke
 test, and the typecheck and Vitest tests of `packages/core` and `packages/tiptap`. `mise run bench`
 and `mise run bench:browser` record timing in [bench/README.md](bench/README.md).
@@ -38,8 +38,8 @@ spellchecker.dispose();
 ```
 
 `mise run build` writes `packages/core/dist` and fills `packages/dict-*` with their
-dictionaries. `mise run e2e:bundlers` packs both, installs the tarballs into fresh Vite
-and webpack apps and checks a word in Chromium.
+dictionaries. `mise run e2e:bundlers` packs both, installs the tarballs into fresh Vite,
+webpack and Next.js apps and checks a word in Chromium.
 
 `createSpellchecker` returns at once, and calls made before `ready` wait for it. The
 engine runs in a module Worker; `worker: false` runs it on the calling thread. The browser
@@ -59,33 +59,90 @@ README with the tarball URL and SHA-256 hashes. The default export is
 `scripts/dicts.json` is the single source for versions and hashes, and
 `mise run dict-packages` regenerates the committed files from it.
 
-### Bundlers
+### Compatibility
 
-- Vite 8 and later (dev server and build) and webpack 5 (production) need no
-  configuration. `mise run e2e:bundlers` checks Vite 8.4.4 and webpack 5.114.1.
-- On Vite 5 to 7 the dev server needs the packages left out of dependency pre-bundling
-  (builds work without it; measured in a throwaway harness, not in CI):
+`mise run e2e` and `mise run e2e:bundlers` run these versions in CI.
 
-  ```js
-  // vite.config.js
-  export default {
-  	optimizeDeps: {
-  		exclude: ["@orthokit/core", "@orthokit/dict-pt-br"],
-  	},
-  };
-  ```
+| Tool     | Tested version                                                   | Configuration |
+| -------- | ---------------------------------------------------------------- | ------------- |
+| Browsers | Chromium, Firefox and WebKit from Playwright 1.66.1              | none          |
+| Vite     | 8.4.4, dev server and build                                      | none          |
+| webpack  | 5.114.1, production build                                        | none          |
+| Next.js  | 16.5.2 (Turbopack), App Router, dev server and production server | none          |
+| Tiptap   | 3.35.3                                                           | none          |
 
-- With any other setup, serve the `.wasm` and the dictionary files yourself and pass their
-  URLs. A dictionary file is a URL, a string path, an `ArrayBuffer` or `{ text }`:
+The browser needs module workers, WebAssembly and `Intl.Segmenter`.
 
-  ```ts
-  createSpellchecker({
-  	wasm: "/orthokit_wasm_bg.wasm", // defaults to the file next to index.js
-  	dictionaries: [
-  		{ lang: "pt-BR", aff: "/dicts/pt-BR/index.aff", dic: "/dicts/pt-BR/index.dic" },
-  	],
-  });
-  ```
+### Vite
+
+Vite 8 needs no configuration. On Vite 5 to 7, the dev server needs the packages left out of
+dependency pre-bundling. Builds work without this setting. Vite 5 to 7 were checked once by
+hand, and CI does not test them.
+
+```js
+// vite.config.js
+export default {
+	optimizeDeps: {
+		exclude: ["@orthokit/core", "@orthokit/dict-pt-br"],
+	},
+};
+```
+
+### webpack
+
+webpack 5 needs no configuration. It emits the worker, the `.wasm` and the dictionary files
+as assets.
+
+### Next.js
+
+Create the spellchecker in an effect of a client component, because it starts a Web Worker.
+In development, React Strict Mode runs each effect twice. The cleanup disposes the first
+spellchecker, and its pending calls reject, so ignore errors after the cleanup:
+
+```tsx
+"use client";
+
+import { createSpellchecker } from "@orthokit/core";
+import ptBR from "@orthokit/dict-pt-br";
+import { useEffect, useState } from "react";
+
+export default function Page() {
+	const [correct, setCorrect] = useState<boolean>();
+
+	useEffect(() => {
+		let active = true;
+		const spellchecker = createSpellchecker({ dictionaries: [ptBR] });
+		spellchecker.check("ortografia").then(
+			(result) => active && setCorrect(result),
+			(error) => active && console.error(error),
+		);
+		return () => {
+			active = false;
+			spellchecker.dispose();
+		};
+	}, []);
+
+	return <p>{correct === undefined ? "Loading" : String(correct)}</p>;
+}
+```
+
+### Other setups
+
+Serve the `.wasm` and the dictionary files yourself and pass their URLs. A dictionary file is
+a URL, a string path, an `ArrayBuffer` or `{ text }`:
+
+```ts
+createSpellchecker({
+	wasm: "/orthokit_wasm_bg.wasm", // defaults to the file next to index.js
+	dictionaries: [
+		{
+			lang: "pt-BR",
+			aff: "/dicts/pt-BR/index.aff",
+			dic: "/dicts/pt-BR/index.dic",
+		},
+	],
+});
+```
 
 ### en-US
 
