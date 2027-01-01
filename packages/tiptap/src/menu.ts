@@ -1,18 +1,17 @@
 import type { EditorView } from "@tiptap/pm/view";
-import { LEAF } from "./text.ts";
-import type { MisspellingAt } from "./types.ts";
 
 export interface MenuActions {
-	replace(from: number, to: number, text: string): void;
+	/** Replaces the word the menu was opened for. */
+	replace(word: string, text: string): void;
 	addToDictionary(word: string): void;
 	ignoreWord(word: string): void;
 }
 
 export interface Menu {
 	open(target: {
-		misspelling: MisspellingAt;
+		word: string;
 		suggestions: string[];
-		/** Page coordinates. */
+		/** Viewport coordinates. */
 		x: number;
 		y: number;
 	}): void;
@@ -27,7 +26,7 @@ const el = (doc: Document, className: string, text?: string) => {
 };
 
 /**
- * Plain DOM, positioned and nothing else; style the `orthokit-menu*` classes.
+ * Plain DOM, positioned inside the viewport and nothing else; style the `orthokit-menu*` classes.
  * The first item has focus on open. Arrows, Home and End move, Enter and Space choose,
  * Escape and Tab close.
  */
@@ -46,14 +45,11 @@ export function createMenu(view: EditorView, actions: MenuActions): Menu {
 
 	return {
 		close: () => close(),
-		open({ misspelling, suggestions, x, y }) {
+		open({ word, suggestions, x, y }) {
 			close();
-			const { from, to, word } = misspelling;
 			const menu = el(doc, "orthokit-menu");
 			menu.setAttribute("role", "menu");
 			menu.style.position = "absolute";
-			menu.style.left = `${x}px`;
-			menu.style.top = `${y}px`;
 
 			const items: HTMLElement[] = [];
 			const addItem = (label: string, choose: () => void) => {
@@ -70,10 +66,7 @@ export function createMenu(view: EditorView, actions: MenuActions): Menu {
 			};
 
 			for (const suggestion of suggestions) {
-				addItem(suggestion, () => {
-					const current = view.state.doc.textBetween(from, to, undefined, LEAF);
-					if (current === word) actions.replace(from, to, suggestion);
-				});
+				addItem(suggestion, () => actions.replace(word, suggestion));
 			}
 			if (suggestions.length === 0) {
 				menu.append(el(doc, "orthokit-menu-empty", "No suggestions"));
@@ -118,6 +111,12 @@ export function createMenu(view: EditorView, actions: MenuActions): Menu {
 
 			doc.body.append(menu);
 			root = menu;
+			const { clientWidth, clientHeight } = doc.documentElement;
+			const inside = (at: number, size: number, limit: number) =>
+				Math.max(0, Math.min(at, limit - size));
+			const { scrollX = 0, scrollY = 0 } = doc.defaultView ?? {};
+			menu.style.left = `${scrollX + inside(x, menu.offsetWidth, clientWidth)}px`;
+			menu.style.top = `${scrollY + inside(y, menu.offsetHeight, clientHeight)}px`;
 			activate(items[0]);
 		},
 	};

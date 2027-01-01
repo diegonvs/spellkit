@@ -212,6 +212,10 @@ their word while you type. An answer for text that has changed since it was sent
 dropped. The extension sets `spellcheck="false"` on the editable element to turn off the
 browser's own checker.
 
+Code is not checked: the extension skips every node and mark whose schema has `code: true`,
+such as Tiptap's code block and inline code. Editors that share a spellchecker also share
+added and ignored words, so a word added in one editor loses its underline in all of them.
+
 ### Options
 
 | Option         | Default                | Meaning                                                                               |
@@ -270,13 +274,15 @@ editor.commands.setSpellcheckLanguage("pt-PT");
 
 ### Context menu
 
-Right-click on an underlined word opens a menu of the suggestions, "Add to dictionary" and
-"Ignore". It is plain DOM with the classes `orthokit-menu`, `orthokit-menu-item`,
-`orthokit-menu-item-active`, `orthokit-menu-empty` and `orthokit-menu-separator`, and
-inline styles for position only. The first item has focus when it opens; Up, Down, Home and
-End move, Enter or Space chooses, Escape or Tab closes. Choosing a suggestion is one undo
-step. Suggestions of the underlined words on screen are looked up while the page is idle,
-so the menu usually opens without waiting for the worker. The labels are English.
+Right-click on an underlined word, or Shift+F10 with the caret in it, opens a menu of the
+suggestions, "Add to dictionary" and "Ignore". It is plain DOM with the classes
+`orthokit-menu`, `orthokit-menu-item`, `orthokit-menu-item-active`, `orthokit-menu-empty`
+and `orthokit-menu-separator`, and inline styles for position only, which keep it inside the
+viewport. A read-only editor shows the underlines and keeps the browser's own menu. The
+first item has focus when it opens; Up, Down, Home and End move, Enter or Space chooses,
+Escape or Tab closes. Choosing a suggestion is one undo step. Suggestions of the underlined
+words on screen are looked up while the page is idle, so the menu usually opens without
+waiting for the worker. The labels are English.
 
 ### Headless use
 
