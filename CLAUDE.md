@@ -22,6 +22,8 @@ The full plan is in PLAN.md.
 - Record `docs/demo.gif` again after the demo changes (needs ffmpeg): `mise run build:demo && mise exec -- node scripts/demo-gif.ts`
 - Playwright e2e of the built packages and the demo site in Chromium, Firefox and WebKit: `packages/core`, then `packages/tiptap`, then `apps/demo` (builds first; arguments go to every run, so `mise run e2e -- --project=webkit` runs one browser): `mise run e2e`. Install the browsers once with `pnpm --filter @orthokit/core exec playwright install chromium webkit firefox` (add `--with-deps` on Linux). Firefox does not launch on the maintainer's Mac, so only CI runs it.
 - Pack core and dict-pt-br, install the tarballs into fresh Vite 8, webpack 5 and Next.js 16 apps in a temp dir, and check a word in Chromium (dev and production; webpack production only): `mise run e2e:bundlers`. Needs `pnpm exec playwright install chromium`. The bundler versions are pinned in `scripts/e2e-bundlers.ts`.
+- Pack the four published packages and check their files and package.json: `mise run check:packages`
+- Record a user-visible change for the next release: `pnpm changeset`. Releases run in `.github/workflows/release.yml`, and a maintainer approves them on npm (see CONTRIBUTING.md). Never publish from a local machine.
 - Fail when the gzipped .wasm is over budget: `mise run check-size`
 - Measure size, build time, memory and latency, one JSON line: `mise run bench` (numbers in bench/README.md)
 - Measure `@orthokit/core` in Chromium at 1x and 4x CPU, one JSON line, local only: `mise run -o interleave bench:browser 2>/dev/null` (numbers and method in bench/README.md)

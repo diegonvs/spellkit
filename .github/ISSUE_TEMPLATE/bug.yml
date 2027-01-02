@@ -1,0 +1,35 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If a correct word is flagged, or a wrong word is accepted, check the dictionary first. The words come from upstream dictionaries that orthokit does not change.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: A link to a small repository helps the most. Include the exact text and the language.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Package versions
+      placeholder: "@orthokit/core 0.1.0, @orthokit/dict-pt-br 0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and bundler
+      placeholder: "Firefox 150, Vite 8.4"
+    validations:
+      required: true
