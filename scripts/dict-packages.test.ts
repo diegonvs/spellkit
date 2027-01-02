@@ -53,7 +53,6 @@ for (const [lang, entry] of Object.entries(packaged)) {
 	test(`${lang}: package.json`, () => {
 		const json = pkg();
 		assert.equal(json.name, entry.package);
-		assert.equal(json.private, true);
 		assert.equal(json.type, "module");
 		assert.equal(json.license, entry.packageLicense);
 		assert.deepEqual(json.peerDependencies, {

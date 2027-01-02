@@ -1,7 +1,13 @@
 {
 	"name": "@orthokit/core",
 	"version": "0.0.0",
-	"private": true,
+	"description": "Hunspell-compatible spellchecker for the browser: Spellbook (Rust) in WebAssembly, run in a Web Worker",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/diegonvs/spellkit.git",
+		"directory": "packages/core"
+	},
 	"type": "module",
 	"engines": {
 		"node": ">=22"
@@ -23,6 +29,7 @@
 		"vitest": "5.1.2"
 	},
 	"files": [
-		"dist"
+		"dist",
+		"NOTICE"
 	]
 }

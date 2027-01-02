@@ -3,7 +3,13 @@
 //   node scripts/dict-packages.ts            write the committed files
 //   node scripts/dict-packages.ts --check    fail when a committed file differs
 //   node scripts/dict-packages.ts copy       verify the cached .aff and .dic, copy them in
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+	copyFileSync,
+	existsSync,
+	mkdirSync,
+	readFileSync,
+	writeFileSync,
+} from "node:fs";
 import {
 	cacheDir,
 	type PackagedEntry,
@@ -19,15 +25,27 @@ const dirOf = (entry: PackagedEntry) =>
 const cached = (lang: string, name: string) =>
 	readFileSync(new URL(`${lang}/${name}`, cacheDir));
 
+// Changesets owns the version, so regenerating keeps the one already there.
+function currentVersion(entry: PackagedEntry): string {
+	const path = new URL("package.json", dirOf(entry));
+	return existsSync(path)
+		? JSON.parse(readFileSync(path, "utf8")).version
+		: "0.0.0";
+}
+
 function packageJson(lang: string, entry: PackagedEntry): string {
 	const files = ["index.js", "index.d.ts", "index.aff", "index.dic", "LICENSE"];
 	return `${JSON.stringify(
 		{
 			name: entry.package,
-			version: "0.0.0",
-			private: true,
+			version: currentVersion(entry),
 			description: `${lang} Hunspell dictionary for @orthokit/core (${entry.upstream} ${entry.version}, unmodified)`,
 			license: entry.packageLicense,
+			repository: {
+				type: "git",
+				url: "git+https://github.com/diegonvs/spellkit.git",
+				directory: `packages/${entry.package.split("/")[1]}`,
+			},
 			type: "module",
 			exports: {
 				".": { types: "./index.d.ts", default: "./index.js" },
@@ -59,7 +77,7 @@ export default dictionary;
 function readme(lang: string, entry: PackagedEntry): string {
 	return `# ${entry.package}
 
-The ${lang} Hunspell dictionary for [\`@orthokit/core\`](../core), with the
+The ${lang} Hunspell dictionary for [\`@orthokit/core\`](https://github.com/diegonvs/spellkit#readme), with the
 upstream files unmodified.
 
 \`\`\`js

@@ -328,6 +328,10 @@ editor.view.dom.addEventListener("contextmenu", (event) => {
 `suggestions()` is cached per word and language, and the cache is cleared by
 `addToDictionary` and `ignoreWord`.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 MIT, see [LICENSE](LICENSE) and [NOTICE](NOTICE).
