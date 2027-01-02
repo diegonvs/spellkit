@@ -89,6 +89,11 @@ description = "Pack core and dict-pt-br, install them into fresh Vite 8, webpack
 depends = ["install", "build"]
 run = "node scripts/e2e-bundlers.ts"
 
+[tasks."check:packages"]
+description = "Pack the four published packages and check their files and package.json"
+depends = ["install", "build"]
+run = "node --test scripts/packages.test.ts"
+
 [tasks.check-size]
 description = "Fail when the gzipped .wasm is over the 300 KB budget"
 depends = ["build:wasm"]

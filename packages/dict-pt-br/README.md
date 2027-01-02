@@ -1,6 +1,6 @@
 # @orthokit/dict-pt-br
 
-The pt-BR Hunspell dictionary for [`@orthokit/core`](../core), with the
+The pt-BR Hunspell dictionary for [`@orthokit/core`](https://github.com/diegonvs/spellkit#readme), with the
 upstream files unmodified.
 
 ```js

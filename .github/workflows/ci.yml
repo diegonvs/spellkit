@@ -65,4 +65,5 @@ jobs:
           key: dicts-${{ hashFiles('scripts/dicts.json') }}
       - run: mise run install
       - run: pnpm exec playwright install --with-deps chromium
+      - run: mise run check:packages
       - run: mise run e2e:bundlers

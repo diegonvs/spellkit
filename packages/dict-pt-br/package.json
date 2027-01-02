@@ -1,9 +1,13 @@
 {
 	"name": "@orthokit/dict-pt-br",
 	"version": "0.0.0",
-	"private": true,
 	"description": "pt-BR Hunspell dictionary for @orthokit/core (dictionary-pt 4.0.0, unmodified)",
 	"license": "SEE LICENSE IN LICENSE",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/diegonvs/spellkit.git",
+		"directory": "packages/dict-pt-br"
+	},
 	"type": "module",
 	"exports": {
 		".": {
