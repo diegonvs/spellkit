@@ -148,6 +148,14 @@ test("Textarea: a suggestion replaces the word and undo keeps the typing", async
 	await expect(underlined(page, "Textarea")).toHaveText(["erors"]);
 });
 
+test("Textarea: a suggestion replaces a word with decomposed accents", async ({
+	page,
+}) => {
+	await textarea(page).fill("a exeção aqui".normalize("NFD"));
+	await page.getByRole("button", { name: "exceção", exact: true }).click();
+	await expect(textarea(page)).toHaveValue("a exceção aqui");
+});
+
 test("Tiptap: a suggestion replaces the word and undo restores it", async ({
 	page,
 }) => {

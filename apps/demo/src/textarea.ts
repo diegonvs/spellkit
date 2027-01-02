@@ -58,7 +58,9 @@ export const mountTextarea: Mount = ({
 	};
 
 	const replace = (mark: Misspelling, word: string) => {
-		if (area.value.slice(mark.start, mark.end) !== mark.word) return;
+		// `word` is NFC, and the text may not be.
+		const now = area.value.slice(mark.start, mark.end).normalize("NFC");
+		if (now !== mark.word) return;
 		area.focus();
 		area.setSelectionRange(mark.start, mark.end);
 		// Deprecated, and still the only way to edit a textarea that native undo can revert.
