@@ -40,6 +40,16 @@ function packageJson(lang: string, entry: PackagedEntry): string {
 			name: entry.package,
 			version: currentVersion(entry),
 			description: `${lang} Hunspell dictionary for @orthokit/core (${entry.upstream} ${entry.version}, unmodified)`,
+			keywords: [
+				"hunspell",
+				"dictionary",
+				"spellcheck",
+				"spelling",
+				"portuguese",
+				lang.toLowerCase(),
+			],
+			homepage: "https://diegonvs.github.io/spellkit/",
+			bugs: { url: "https://github.com/diegonvs/spellkit/issues" },
 			license: entry.packageLicense,
 			repository: {
 				type: "git",

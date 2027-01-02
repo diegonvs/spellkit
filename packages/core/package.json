@@ -2,6 +2,20 @@
 	"name": "@orthokit/core",
 	"version": "0.0.0",
 	"description": "Hunspell-compatible spellchecker for the browser: Spellbook (Rust) in WebAssembly, run in a Web Worker",
+	"keywords": [
+		"spellcheck",
+		"spellchecker",
+		"spelling",
+		"hunspell",
+		"wasm",
+		"webassembly",
+		"web-worker",
+		"browser"
+	],
+	"homepage": "https://diegonvs.github.io/spellkit/",
+	"bugs": {
+		"url": "https://github.com/diegonvs/spellkit/issues"
+	},
 	"license": "MIT",
 	"repository": {
 		"type": "git",
