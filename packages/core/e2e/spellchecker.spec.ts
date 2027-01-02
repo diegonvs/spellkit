@@ -204,6 +204,10 @@ test("checking 10,000 words causes no long task on the main thread", async ({
 			dictionaries: [window.dictionaries["pt-BR"]],
 		});
 		await sc.ready;
+		// WebKit can pause while the dictionary loads; only pauses during the checks count.
+		await new Promise((resolve) => setTimeout(resolve, 200));
+		const { longtaskApi, longtasks, lags } = window.probes;
+		const before = { longtasks: longtasks.length, lags: lags.length };
 		const flagged: number[] = [];
 		const roundTrips: number[] = [];
 		for (let i = 0; i < 5; i++) {
@@ -212,12 +216,12 @@ test("checking 10,000 words causes no long task on the main thread", async ({
 			roundTrips.push(performance.now() - t);
 		}
 		await new Promise((resolve) => setTimeout(resolve, 200));
-		const { longtaskApi, longtasks, lags } = window.probes;
 		const during = {
 			longtaskApi,
-			longtasks: longtasks.length,
-			lags: lags.length,
+			longtasks: longtasks.slice(before.longtasks),
+			lags: lags.slice(before.lags),
 		};
+		const seen = { longtasks: longtasks.length, lags: lags.length };
 
 		// Canary: a deliberate 100 ms block must be seen by the probes, or the zeros above prove nothing.
 		setTimeout(() => {
@@ -226,8 +230,8 @@ test("checking 10,000 words causes no long task on the main thread", async ({
 		});
 		await new Promise((resolve) => setTimeout(resolve, 300));
 		const canary = {
-			longtask: longtasks.length - during.longtasks,
-			lag: lags.length - during.lags,
+			longtask: longtasks.length - seen.longtasks,
+			lag: lags.length - seen.lags,
 		};
 		sc.dispose();
 		return { flagged, roundTrips, during, canary };
@@ -237,8 +241,8 @@ test("checking 10,000 words causes no long task on the main thread", async ({
 	expect(r.canary.lag).toBeGreaterThan(0);
 	if (r.during.longtaskApi) expect(r.canary.longtask).toBeGreaterThan(0);
 	if (browserName === "chromium") expect(r.during.longtaskApi).toBe(true);
-	expect(r.during.lags).toBe(0);
-	expect(r.during.longtasks).toBe(0);
+	expect(r.during.lags).toEqual([]);
+	expect(r.during.longtasks).toEqual([]);
 	test.info().annotations.push({
 		type: "round trips (ms)",
 		description: r.roundTrips.map((ms) => ms.toFixed(1)).join(", "),
