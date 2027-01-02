@@ -1,0 +1,108 @@
+# With changesets on main, opens or updates the "Version Packages" pull request.
+# With none left and an unpublished version, stages the packages on npm. A maintainer then
+# approves them on npmjs.com with 2FA. See CONTRIBUTING.md.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+# One release at a time, and a running one finishes.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  select-mode:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      mode: ${{ steps.select.outputs.mode }}
+      plan: ${{ steps.select.outputs.publish-plan-artifact-id }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v5.6.2
+        with:
+          version: 2026.12.11
+      - run: mise run install
+      - id: select
+        uses: changesets/action/select-mode@v2.2.0
+
+  version:
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'version'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v5.6.2
+        with:
+          version: 2026.12.11
+      - run: mise run install
+      - uses: changesets/action/version@v2.2.0
+        with:
+          commit-message: "chore: version packages"
+          pr-title: "chore: version packages"
+
+  pack:
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      tarballs: ${{ steps.pack.outputs.pack-dir-artifact-id }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      # No caches here: what this job builds is what npm users install.
+      - uses: jdx/mise-action@v5.6.2
+        with:
+          version: 2026.12.11
+          cache: false
+      # The version pull request comes from a bot, so CI does not run on it.
+      - run: mise run test
+      - run: mise run check:packages
+      - id: pack
+        uses: changesets/action/pack@v2.2.0
+        with:
+          publish-plan-artifact-id: ${{ needs.select-mode.outputs.plan }}
+
+  stage:
+    needs: pack
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: write # git tags
+      id-token: write # provenance and trusted publishing
+    env:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      PNPM_CONFIG_PROVENANCE: true
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v5.6.2
+        with:
+          version: 2026.12.11
+          cache: false
+      - run: mise run install
+      # Only the first release needs the token: npm accepts a trusted publisher only for a
+      # package that exists.
+      - if: env.NPM_TOKEN != ''
+        run: echo '//registry.npmjs.org/:_authToken=${NPM_TOKEN}' >> ~/.npmrc
+      - uses: changesets/action/publish@v2.2.0
+        with:
+          pack-dir-artifact-id: ${{ needs.pack.outputs.tarballs }}
+          # The packages are not public until the approval on npmjs.com.
+          create-github-releases: false
