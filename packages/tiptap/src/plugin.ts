@@ -31,13 +31,10 @@ export interface PluginConfig {
 }
 
 /** The position a contextmenu event asks about, and where on screen to open the menu. */
-function menuTarget(view: EditorView, event: MouseEvent) {
-	// Shift+F10 and the Menu key report button 0, as Ctrl+click on macOS and a long press do.
-	const fromKeyboard =
-		event.button === 0 &&
-		!event.ctrlKey &&
-		(event as PointerEvent).pointerType !== "touch";
-	if (fromKeyboard) {
+function menuTarget(view: EditorView, event: MouseEvent, pressed: boolean) {
+	// Shift+F10 and the Menu key report button 0, as Ctrl+click on macOS and a long press do,
+	// but only those two start with a pointerdown.
+	if (event.button === 0 && !pressed) {
 		const pos = view.state.selection.head;
 		const { left, bottom } = view.coordsAtPos(pos);
 		return { pos, x: left, y: bottom };
@@ -65,6 +62,13 @@ export function createSpellcheckPlugin(config: PluginConfig) {
 		config;
 	let openMenu: Menu | undefined;
 	let menuRequest = 0;
+	/** The last input was a pointer press, not a key. */
+	let pressed = false;
+	/** Also drops a menu that still waits for its suggestions. */
+	const closeMenu = () => {
+		menuRequest++;
+		openMenu?.close();
+	};
 	return new Plugin({
 		key: spellcheckKey,
 		state: {
@@ -75,9 +79,15 @@ export function createSpellcheckPlugin(config: PluginConfig) {
 			attributes: { spellcheck: "false" },
 			decorations: (state) => getSpellState(state)?.decorations,
 			handleDOMEvents: {
+				pointerdown() {
+					pressed = true;
+				},
+				keydown() {
+					pressed = false;
+				},
 				contextmenu(view, event) {
 					if (!menu || !view.editable) return false;
-					const target = menuTarget(view, event);
+					const target = menuTarget(view, event, pressed);
 					const found =
 						target && findMisspelling(view.state, target.pos, suggestions);
 					if (!found) return false;
@@ -128,12 +138,14 @@ export function createSpellcheckPlugin(config: PluginConfig) {
 				dispatchMeta(view, { type: "word", word });
 			});
 			return {
-				update: (_view, prev) => scheduler.update(prev),
+				update(_view, prev) {
+					scheduler.update(prev);
+					if (!view.editable) closeMenu();
+				},
 				destroy() {
 					scheduler.destroy();
 					unsubscribe();
-					menuRequest++;
-					openMenu?.close();
+					closeMenu();
 				},
 			};
 		},

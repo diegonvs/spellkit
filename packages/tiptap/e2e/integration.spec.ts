@@ -274,6 +274,48 @@ test.describe("menu", () => {
 		expect(await text(page)).toBe("A ortografia correta.");
 	});
 
+	test("a long press opens it for the pressed word, not the word at the caret", async ({
+		page,
+	}) => {
+		await setup(page, { content: "<p>A ortogafia tem erors.</p>" });
+		await expectUnderlined(page, ["ortogafia", "erors"]);
+		await page.evaluate(() => {
+			window.editor.chain().focus().setTextSelection(6).run();
+			const word = document.querySelectorAll(".orthokit-misspelling")[1];
+			if (!word) throw new Error("no second misspelling");
+			const { left, top } = word.getBoundingClientRect();
+			const init = {
+				bubbles: true,
+				cancelable: true,
+				button: 0,
+				clientX: left + 5,
+				clientY: top + 5,
+			};
+			word.dispatchEvent(
+				new PointerEvent("pointerdown", { ...init, pointerType: "pen" }),
+			);
+			// A plain MouseEvent does not say what kind of pointer sent it.
+			word.dispatchEvent(new MouseEvent("contextmenu", init));
+		});
+		await expect(item(page, "erros")).toBeVisible();
+	});
+
+	test("the keyboard opens it at the caret after a click elsewhere", async ({
+		page,
+	}) => {
+		await setup(page, { content: "<p>A ortogafia tem erors.</p>" });
+		await expectUnderlined(page, ["ortogafia", "erors"]);
+		await page.locator(".orthokit-misspelling").nth(1).click();
+		await page.evaluate(() => window.editor.commands.setTextSelection(6));
+		await page.keyboard.press("Shift");
+		await page.evaluate(() =>
+			window.editor.view.dom.dispatchEvent(
+				new PointerEvent("contextmenu", { bubbles: true, cancelable: true }),
+			),
+		);
+		await expect(item(page, "ortografia")).toBeVisible();
+	});
+
 	test("Shift+F10 opens it for the word at the caret", async ({ page }) => {
 		test.skip(process.platform === "darwin", "macOS has no context-menu key");
 		await setup(page, { content: "<p>A ortogafia correta.</p>" });
@@ -312,6 +354,28 @@ test.describe("menu", () => {
 		await page.waitForTimeout(200);
 		await expect(item(page, "ortografia")).toHaveCount(0);
 		expect(await text(page)).toBe("A ortogafia correta.");
+	});
+
+	test("closes when the editor becomes read-only", async ({ page }) => {
+		await setup(page, { content: "<p>A ortogafia correta.</p>" });
+		await expectUnderlined(page, ["ortogafia"]);
+		await openMenu(page);
+		await page.evaluate(() => window.editor.setEditable(false));
+		await expect(menu(page)).toHaveCount(0);
+	});
+
+	test("does not open when the editor became read-only while suggestions loaded", async ({
+		page,
+	}) => {
+		await setup(page, {
+			content: "<p>A ortogafia correta.</p>",
+			suggestLatencyMs: 300,
+		});
+		await expectUnderlined(page, ["ortogafia"]);
+		await page.locator(".orthokit-misspelling").click({ button: "right" });
+		await page.evaluate(() => window.editor.setEditable(false));
+		await page.waitForTimeout(600);
+		await expect(menu(page)).toHaveCount(0);
 	});
 
 	test("does not open after the editor is destroyed", async ({ page }) => {
