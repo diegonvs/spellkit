@@ -28,6 +28,8 @@ window.setup = async ({
 	lang = "pt-BR",
 	dictionaries = ["pt-BR", "pt-PT"],
 	latencyMs = 0,
+	suggestLatencyMs = 0,
+	second = false,
 	contextMenu = true,
 	debounceMs,
 }: SetupOptions = {}) => {
@@ -45,8 +47,9 @@ window.setup = async ({
 	window.suggestedWords = [];
 	const spellchecker = {
 		...real,
-		suggest: (...args: Parameters<typeof real.suggest>) => {
+		suggest: async (...args: Parameters<typeof real.suggest>) => {
 			window.suggestedWords.push(args[0]);
+			if (suggestLatencyMs > 0) await sleep(suggestLatencyMs);
 			return real.suggest(...args);
 		},
 		checkText: async (...args: Parameters<typeof real.checkText>) => {
@@ -59,13 +62,20 @@ window.setup = async ({
 	};
 	await real.ready;
 	window.spellchecker = spellchecker;
-	window.editor = new Editor({
-		element: document.querySelector("#editor") as HTMLElement,
-		extensions: [
-			StarterKit,
-			Lang,
-			Spellcheck.configure({ spellchecker, lang, contextMenu, debounceMs }),
-		],
-		content,
-	});
+	const createEditor = (element: HTMLElement) =>
+		new Editor({
+			element,
+			extensions: [
+				StarterKit,
+				Lang,
+				Spellcheck.configure({ spellchecker, lang, contextMenu, debounceMs }),
+			],
+			content,
+		});
+	window.editor = createEditor(
+		document.querySelector("#editor") as HTMLElement,
+	);
+	if (second) {
+		createEditor(document.body.appendChild(document.createElement("div")));
+	}
 };

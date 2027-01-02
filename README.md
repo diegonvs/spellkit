@@ -2,7 +2,14 @@
 
 A Hunspell-compatible spellchecker for web editors: Spellbook (Rust) compiled to
 WebAssembly, a TypeScript API in a Web Worker, and editor plugins. See
-[PLAN.md](PLAN.md) for the roadmap. Phases 0 (tooling), 1 (wasm core), 2 (`@orthokit/core`), 3 (dictionary packages) and 5 (Tiptap plugin) are in place.
+[PLAN.md](PLAN.md) for the roadmap.
+
+![Typing in the Tiptap demo: a misspelling gets an underline, the right-click menu corrects it, and pt-PT flags a word that pt-BR accepts](docs/demo.gif)
+
+`mise run demo` starts the demo site on your machine. It has a textarea and a Tiptap editor,
+in pt-BR, pt-PT and en-US. The source is in [apps/demo](apps/demo), and
+[textarea.ts](apps/demo/src/textarea.ts) shows how to underline words in a plain textarea
+with `checkText`.
 
 ## Setup
 
@@ -12,7 +19,7 @@ mise run lint
 mise run test
 ```
 
-`mise run test` downloads the pt-BR dictionary into `.cache/dicts`, builds the
+`mise run test` downloads the dictionaries into `.cache/dicts`, builds the
 wasm into `crates/orthokit-wasm/pkg`, then runs the Rust tests, a Node smoke
 test, and the typecheck and Vitest tests of `packages/core` and `packages/tiptap`. `mise run bench`
 and `mise run bench:browser` record timing in [bench/README.md](bench/README.md).
@@ -38,8 +45,8 @@ spellchecker.dispose();
 ```
 
 `mise run build` writes `packages/core/dist` and fills `packages/dict-*` with their
-dictionaries. `mise run e2e:bundlers` packs both, installs the tarballs into fresh Vite
-and webpack apps and checks a word in Chromium.
+dictionaries. `mise run e2e:bundlers` packs both, installs the tarballs into fresh Vite,
+webpack and Next.js apps and checks a word in Chromium.
 
 `createSpellchecker` returns at once, and calls made before `ready` wait for it. The
 engine runs in a module Worker; `worker: false` runs it on the calling thread. The browser
@@ -59,33 +66,90 @@ README with the tarball URL and SHA-256 hashes. The default export is
 `scripts/dicts.json` is the single source for versions and hashes, and
 `mise run dict-packages` regenerates the committed files from it.
 
-### Bundlers
+### Compatibility
 
-- Vite 8 and later (dev server and build) and webpack 5 (production) need no
-  configuration. `mise run e2e:bundlers` checks Vite 8.4.4 and webpack 5.114.1.
-- On Vite 5 to 7 the dev server needs the packages left out of dependency pre-bundling
-  (builds work without it; measured in a throwaway harness, not in CI):
+`mise run e2e` and `mise run e2e:bundlers` run these versions in CI.
 
-  ```js
-  // vite.config.js
-  export default {
-  	optimizeDeps: {
-  		exclude: ["@orthokit/core", "@orthokit/dict-pt-br"],
-  	},
-  };
-  ```
+| Tool     | Tested version                                                   | Configuration |
+| -------- | ---------------------------------------------------------------- | ------------- |
+| Browsers | Chromium, Firefox and WebKit from Playwright 1.66.1              | none          |
+| Vite     | 8.4.4, dev server and build                                      | none          |
+| webpack  | 5.114.1, production build                                        | none          |
+| Next.js  | 16.5.2 (Turbopack), App Router, dev server and production server | none          |
+| Tiptap   | 3.35.3                                                           | none          |
 
-- With any other setup, serve the `.wasm` and the dictionary files yourself and pass their
-  URLs. A dictionary file is a URL, a string path, an `ArrayBuffer` or `{ text }`:
+The browser needs module workers, WebAssembly and `Intl.Segmenter`.
 
-  ```ts
-  createSpellchecker({
-  	wasm: "/orthokit_wasm_bg.wasm", // defaults to the file next to index.js
-  	dictionaries: [
-  		{ lang: "pt-BR", aff: "/dicts/pt-BR/index.aff", dic: "/dicts/pt-BR/index.dic" },
-  	],
-  });
-  ```
+### Vite
+
+Vite 8 needs no configuration. On Vite 5 to 7, the dev server needs the packages left out of
+dependency pre-bundling. Builds work without this setting. Vite 5 to 7 were checked once by
+hand, and CI does not test them.
+
+```js
+// vite.config.js
+export default {
+	optimizeDeps: {
+		exclude: ["@orthokit/core", "@orthokit/dict-pt-br"],
+	},
+};
+```
+
+### webpack
+
+webpack 5 needs no configuration. It emits the worker, the `.wasm` and the dictionary files
+as assets.
+
+### Next.js
+
+Create the spellchecker in an effect of a client component, because it starts a Web Worker.
+In development, React Strict Mode runs each effect twice. The cleanup disposes the first
+spellchecker, and its pending calls reject, so ignore errors after the cleanup:
+
+```tsx
+"use client";
+
+import { createSpellchecker } from "@orthokit/core";
+import ptBR from "@orthokit/dict-pt-br";
+import { useEffect, useState } from "react";
+
+export default function Page() {
+	const [correct, setCorrect] = useState<boolean>();
+
+	useEffect(() => {
+		let active = true;
+		const spellchecker = createSpellchecker({ dictionaries: [ptBR] });
+		spellchecker.check("ortografia").then(
+			(result) => active && setCorrect(result),
+			(error) => active && console.error(error),
+		);
+		return () => {
+			active = false;
+			spellchecker.dispose();
+		};
+	}, []);
+
+	return <p>{correct === undefined ? "Loading" : String(correct)}</p>;
+}
+```
+
+### Other setups
+
+Serve the `.wasm` and the dictionary files yourself and pass their URLs. A dictionary file is
+a URL, a string path, an `ArrayBuffer` or `{ text }`:
+
+```ts
+createSpellchecker({
+	wasm: "/orthokit_wasm_bg.wasm", // defaults to the file next to index.js
+	dictionaries: [
+		{
+			lang: "pt-BR",
+			aff: "/dicts/pt-BR/index.aff",
+			dic: "/dicts/pt-BR/index.dic",
+		},
+	],
+});
+```
 
 ### en-US
 
@@ -155,6 +219,10 @@ their word while you type. An answer for text that has changed since it was sent
 dropped. The extension sets `spellcheck="false"` on the editable element to turn off the
 browser's own checker.
 
+Code is not checked: the extension skips every node and mark whose schema has `code: true`,
+such as Tiptap's code block and inline code. Editors that share a spellchecker also share
+added and ignored words, so a word added in one editor loses its underline in all of them.
+
 ### Options
 
 | Option         | Default                | Meaning                                                                               |
@@ -213,13 +281,15 @@ editor.commands.setSpellcheckLanguage("pt-PT");
 
 ### Context menu
 
-Right-click on an underlined word opens a menu of the suggestions, "Add to dictionary" and
-"Ignore". It is plain DOM with the classes `orthokit-menu`, `orthokit-menu-item`,
-`orthokit-menu-item-active`, `orthokit-menu-empty` and `orthokit-menu-separator`, and
-inline styles for position only. The first item has focus when it opens; Up, Down, Home and
-End move, Enter or Space chooses, Escape or Tab closes. Choosing a suggestion is one undo
-step. Suggestions of the underlined words on screen are looked up while the page is idle,
-so the menu usually opens without waiting for the worker. The labels are English.
+Right-click on an underlined word, or Shift+F10 with the caret in it, opens a menu of the
+suggestions, "Add to dictionary" and "Ignore". It is plain DOM with the classes
+`orthokit-menu`, `orthokit-menu-item`, `orthokit-menu-item-active`, `orthokit-menu-empty`
+and `orthokit-menu-separator`, and inline styles for position only, which keep it inside the
+viewport. A read-only editor shows the underlines and keeps the browser's own menu. The
+first item has focus when it opens; Up, Down, Home and End move, Enter or Space chooses,
+Escape or Tab closes. Choosing a suggestion is one undo step. Suggestions of the underlined
+words on screen are looked up while the page is idle, so the menu usually opens without
+waiting for the worker. The labels are English.
 
 ### Headless use
 

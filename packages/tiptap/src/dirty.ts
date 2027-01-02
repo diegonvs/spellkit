@@ -1,5 +1,11 @@
 import type { Node } from "@tiptap/pm/model";
-import type { Transform } from "@tiptap/pm/transform";
+import {
+	AddMarkStep,
+	AttrStep,
+	RemoveMarkStep,
+	type Step,
+	type Transform,
+} from "@tiptap/pm/transform";
 import type { Block } from "./text.ts";
 
 /** Textblocks that overlap `from..to`; an empty range selects the block that contains it. */
@@ -21,6 +27,17 @@ export function textblocksBetween(
 export const allBlocks = (doc: Node): number[] =>
 	textblocksBetween(doc, 0, doc.content.size).map(({ pos }) => pos);
 
+/** What a step changed without moving any position, so its map is empty. */
+function changedInPlace(step: Step, doc: Node): [number, number] | null {
+	if (step instanceof AddMarkStep || step instanceof RemoveMarkStep) {
+		return [step.from, step.to];
+	}
+	if (step instanceof AttrStep) {
+		return [step.pos, step.pos + (doc.nodeAt(step.pos)?.nodeSize ?? 0)];
+	}
+	return null;
+}
+
 /**
  * The start positions of the textblocks whose text may have changed. Earlier entries are
  * carried through the steps (and dropped when their block is gone), and every block that a
@@ -35,10 +52,16 @@ export function nextDirty(prev: readonly number[], tr: Transform): number[] {
 	}
 	mapping.maps.forEach((map, i) => {
 		const rest = mapping.slice(i + 1);
-		map.forEach((_from, _to, newFrom, newTo) => {
-			const range = [rest.map(newFrom, -1), rest.map(newTo, 1)] as const;
+		const touch = (from: number, to: number) => {
+			const range = [rest.map(from, -1), rest.map(to, 1)] as const;
 			for (const { pos } of textblocksBetween(doc, ...range)) next.add(pos);
+		};
+		map.forEach((_from, _to, newFrom, newTo) => {
+			touch(newFrom, newTo);
 		});
+		const step = tr.steps[i];
+		const inPlace = step && changedInPlace(step, tr.docs[i] ?? doc);
+		if (inPlace) touch(...inPlace);
 	});
 	return [...next]
 		.filter((pos) => pos <= doc.content.size && doc.nodeAt(pos)?.isTextblock)

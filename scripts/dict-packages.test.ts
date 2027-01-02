@@ -1,15 +1,38 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+	existsSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { manifest, root, sha256 } from "./manifest.ts";
+import { cacheDir, manifest, packaged, root, sha256 } from "./manifest.ts";
 
 const repo = fileURLToPath(root);
 
-for (const [lang, entry] of Object.entries(manifest)) {
+test("en-US is downloaded and verified, but not packaged", () => {
+	const entry = manifest["en-US"];
+	assert.ok(entry, "scripts/dicts.json has no en-US entry");
+	for (const [file, hash] of [
+		["index.aff", entry.aff],
+		["index.dic", entry.dic],
+		["license", entry.license],
+	] as const) {
+		assert.equal(
+			sha256(readFileSync(new URL(`en-US/${file}`, cacheDir))),
+			hash,
+		);
+	}
+	assert.deepEqual(Object.keys(packaged), ["pt-BR", "pt-PT"]);
+	assert.equal(existsSync(join(repo, "packages/dict-en-us")), false);
+});
+
+for (const [lang, entry] of Object.entries(packaged)) {
 	const dir = join(repo, "packages", entry.package.split("/")[1] as string);
 	const read = (name: string) => readFileSync(join(dir, name));
 	const pkg = () => JSON.parse(read("package.json").toString("utf8"));

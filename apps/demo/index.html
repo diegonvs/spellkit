@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>orthokit demo</title>
+		<meta name="description" content="A Hunspell-compatible spellchecker that runs in your browser." />
+		<link rel="icon" href="data:," />
+		<script type="module" src="/src/main.ts"></script>
+	</head>
+	<body>
+		<main>
+			<h1>orthokit</h1>
+			<p class="lead">
+				Hunspell dictionaries in the browser. Spellbook runs as WebAssembly in a
+				Web Worker, so your text stays on this page.
+			</p>
+			<div class="bar">
+				<div role="tablist" aria-label="Editor">
+					<button type="button" role="tab" id="tab-textarea" data-tab="textarea" aria-controls="panel">Textarea</button>
+					<button type="button" role="tab" id="tab-tiptap" data-tab="tiptap" aria-controls="panel">Tiptap</button>
+				</div>
+				<fieldset id="languages">
+					<legend>Dictionary language</legend>
+				</fieldset>
+			</div>
+			<div id="panel" role="tabpanel">
+				<div id="field" class="field"></div>
+				<div id="status" role="status"></div>
+				<div id="below"></div>
+			</div>
+		</main>
+		<footer>
+			<a href="https://github.com/diegonvs/spellkit">GitHub</a>
+			<span>Dictionaries:</span>
+			<span id="licenses"></span>
+		</footer>
+	</body>
+</html>

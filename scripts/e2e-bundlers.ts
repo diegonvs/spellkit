@@ -1,6 +1,7 @@
 // Packs @orthokit/core and @orthokit/dict-pt-br, installs the tarballs into fresh
-// Vite and webpack 5 apps with no bundler configuration, and checks a word in
-// headless Chromium: Vite dev, Vite build + preview, webpack production.
+// Vite, webpack 5 and Next.js apps with no bundler configuration, and checks a word in
+// headless Chromium: Vite dev, Vite build + preview, webpack production, Next.js dev,
+// Next.js build + start.
 //   node scripts/e2e-bundlers.ts        (run `mise run build` first, or use `mise run e2e:bundlers`)
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
@@ -23,16 +24,19 @@ import { chromium } from "@playwright/test";
 const VITE = "8.4.4";
 const WEBPACK = "5.114.1";
 const WEBPACK_CLI = "7.3.3";
+const NEXT = "16.5.2";
+const REACT = "19.2.0";
 
 const repo = fileURLToPath(new URL("../", import.meta.url));
 const work = mkdtempSync(join(tmpdir(), "orthokit-bundlers-"));
 const children = new Set<ChildProcess>();
 const servers = new Set<Server>();
 
-const main = `import { createSpellchecker } from "@orthokit/core";
+const imports = `import { createSpellchecker } from "@orthokit/core";
 import dictionary from "@orthokit/dict-pt-br";
+`;
 
-try {
+const probe = `try {
 	const spellchecker = createSpellchecker({ dictionaries: [dictionary] });
 	await spellchecker.ready;
 	window.__result = {
@@ -46,6 +50,8 @@ try {
 	window.__result = { error: String(error?.stack ?? error) };
 }
 `;
+
+const main = `${imports}\n${probe}`;
 
 function run(command: string, args: string[], cwd: string) {
 	const done = spawnSync(command, args, { cwd, encoding: "utf8" });
@@ -314,6 +320,51 @@ try {
 		'<!doctype html><html><head><link rel="icon" href="data:,"></head><body><script src="main.js"></script></body></html>\n',
 	);
 	await verify("webpack production", () => serveDir(join(webpack, "dist")));
+
+	const next = createApp("next", tarballs, [
+		`next@${NEXT}`,
+		`react@${REACT}`,
+		`react-dom@${REACT}`,
+	]);
+	mkdirSync(join(next, "app"));
+	writeFileSync(
+		join(next, "app/layout.jsx"),
+		`export default function Layout({ children }) {
+	return <html><head><link rel="icon" href="data:," /></head><body>{children}</body></html>;
+}
+`,
+	);
+	writeFileSync(
+		join(next, "app/page.jsx"),
+		`"use client";
+import { useEffect } from "react";
+${imports}
+async function probe() {
+	${probe}}
+
+export default function Page() {
+	useEffect(() => void probe(), []);
+	return null;
+}
+`,
+	);
+	const nextBin = join(next, "node_modules/next/dist/bin/next");
+	const nextArgs = async (command: string) => {
+		const port = await freePort();
+		return {
+			port,
+			args: [command, "--port", String(port), "--hostname", "127.0.0.1"],
+		};
+	};
+	await verify("next dev", async () => {
+		const { port, args } = await nextArgs("dev");
+		return serve(nextBin, args, next, port);
+	});
+	run(process.execPath, [nextBin, "build"], next);
+	await verify("next build + start", async () => {
+		const { port, args } = await nextArgs("start");
+		return serve(nextBin, args, next, port);
+	});
 } catch (error) {
 	console.error(error instanceof Error ? error.message : error);
 	failures.push("setup");

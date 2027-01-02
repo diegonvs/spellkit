@@ -48,7 +48,7 @@ jobs:
           key: dicts-${{ hashFiles('scripts/dicts.json') }}
       - run: mise run install
       - run: pnpm --filter @orthokit/core exec playwright install --with-deps chromium firefox webkit
-      - name: e2e of core and tiptap
+      - name: e2e of core, tiptap and the demo
         run: mise run e2e
 
   bundlers:

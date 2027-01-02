@@ -32,7 +32,7 @@ export interface Scheduler {
 
 const MAX_PREFETCH = 30;
 
-const dispatchMeta = (host: Host, meta: Meta) =>
+export const dispatchMeta = (host: Host, meta: Meta) =>
 	host.dispatch(
 		host.state.tr.setMeta(spellcheckKey, meta).setMeta("addToHistory", false),
 	);
@@ -93,7 +93,9 @@ export function createScheduler({
 					const misspellings = await spellchecker
 						.checkText(text, lang === undefined ? {} : { lang })
 						.catch((error: unknown) => {
-							console.error("[orthokit] checkText failed", error);
+							if (!destroyed) {
+								console.error("[orthokit] checkText failed", error);
+							}
 							return null;
 						});
 					if (!destroyed)

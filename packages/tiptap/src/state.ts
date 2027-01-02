@@ -25,12 +25,20 @@ export interface SpellState {
 	dirty: readonly number[];
 	/** Checks the worker has not answered yet. */
 	sent: readonly Job[];
+	/** The word the menu is for; moved through every later transaction. */
+	target: Range | null;
+}
+
+interface Range {
+	from: number;
+	to: number;
 }
 
 export type Meta =
 	| { type: "sent"; jobs: Job[] }
 	/** `misspellings: null` means the block could not be checked, and is left without underlines. */
 	| { type: "result"; id: number; misspellings: Misspelling[] | null }
+	| { type: "target"; range: Range }
 	| { type: "language"; lang: string | undefined }
 	/** The word was added to the dictionary or ignored. */
 	| { type: "word"; word: string };
@@ -51,7 +59,13 @@ export function initState(
 		decorations: DecorationSet.empty,
 		dirty: allBlocks(doc),
 		sent: [],
+		target: null,
 	};
+}
+
+function mapRange({ from, to }: Range, tr: Transaction): Range | null {
+	const range = { from: tr.mapping.map(from, 1), to: tr.mapping.map(to, -1) };
+	return range.from < range.to ? range : null;
 }
 
 const sameWord = (a: string, b: string) =>
@@ -62,6 +76,8 @@ function applyMeta(state: SpellState, tr: Transaction, meta: Meta): SpellState {
 	switch (meta.type) {
 		case "sent":
 			return { ...state, sent: [...state.sent, ...meta.jobs] };
+		case "target":
+			return { ...state, target: meta.range };
 		case "language":
 			return { ...state, lang: meta.lang, dirty: allBlocks(doc) };
 		case "word": {
@@ -132,6 +148,7 @@ export function applyState(state: SpellState, tr: Transaction): SpellState {
 				...job,
 				pos: tr.mapping.map(job.pos, 1),
 			})),
+			target: state.target && mapRange(state.target, tr),
 		};
 	}
 	const meta: Meta | undefined = tr.getMeta(spellcheckKey);

@@ -206,6 +206,18 @@ describe("scheduler", () => {
 		expect(h.prefetched).toEqual([[{ word: "erroo", lang: "pt-BR" }]]);
 	});
 
+	it("does not log a check that fails because the editor is gone", async () => {
+		const error = vi.spyOn(console, "error").mockImplementation(() => {});
+		const h = harness(doc(p("um erroo")), { manual: true });
+		await vi.advanceTimersByTimeAsync(DEBOUNCE);
+		h.scheduler.destroy();
+		h.pending[0]?.reject(new Error("The spellchecker was disposed"));
+		await vi.advanceTimersByTimeAsync(0);
+		expect(h.pending).toHaveLength(1);
+		expect(error).not.toHaveBeenCalled();
+		error.mockRestore();
+	});
+
 	it("does nothing after destroy", async () => {
 		const h = harness(doc(p("a")));
 		h.scheduler.destroy();

@@ -4,16 +4,22 @@
 //   node scripts/dict-packages.ts --check    fail when a committed file differs
 //   node scripts/dict-packages.ts copy       verify the cached .aff and .dic, copy them in
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { cacheDir, type Entry, manifest, root, sha256 } from "./manifest.ts";
+import {
+	cacheDir,
+	type PackagedEntry,
+	packaged,
+	root,
+	sha256,
+} from "./manifest.ts";
 
 type Files = Record<string, string | Uint8Array>;
 
-const dirOf = (entry: Entry) =>
+const dirOf = (entry: PackagedEntry) =>
 	new URL(`packages/${entry.package.split("/")[1]}/`, root);
 const cached = (lang: string, name: string) =>
 	readFileSync(new URL(`${lang}/${name}`, cacheDir));
 
-function packageJson(lang: string, entry: Entry): string {
+function packageJson(lang: string, entry: PackagedEntry): string {
 	const files = ["index.js", "index.d.ts", "index.aff", "index.dic", "LICENSE"];
 	return `${JSON.stringify(
 		{
@@ -50,7 +56,7 @@ declare const dictionary: DictionarySource;
 export default dictionary;
 `;
 
-function readme(lang: string, entry: Entry): string {
+function readme(lang: string, entry: PackagedEntry): string {
 	return `# ${entry.package}
 
 The ${lang} Hunspell dictionary for [\`@orthokit/core\`](../core), with the
@@ -92,7 +98,7 @@ ${entry.licenseNote}
 `;
 }
 
-function render(lang: string, entry: Entry): Files {
+function render(lang: string, entry: PackagedEntry): Files {
 	return {
 		"package.json": packageJson(lang, entry),
 		"index.js": indexJs(lang),
@@ -104,7 +110,7 @@ function render(lang: string, entry: Entry): Files {
 
 const mode = process.argv[2];
 let stale = false;
-for (const [lang, entry] of Object.entries(manifest)) {
+for (const [lang, entry] of Object.entries(packaged)) {
 	const dir = dirOf(entry);
 	if (mode === "copy") {
 		for (const ext of ["aff", "dic"] as const) {

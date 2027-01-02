@@ -198,6 +198,34 @@ importers:
         specifier: 7.1.2
         version: 7.1.2
 
+  apps/demo:
+    dependencies:
+      '@orthokit/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@orthokit/dict-pt-br':
+        specifier: workspace:*
+        version: link:../../packages/dict-pt-br
+      '@orthokit/dict-pt-pt':
+        specifier: workspace:*
+        version: link:../../packages/dict-pt-pt
+      '@orthokit/tiptap':
+        specifier: workspace:*
+        version: link:../../packages/tiptap
+      '@tiptap/core':
+        specifier: 3.35.3
+        version: 3.35.3(@tiptap/pm@3.35.3)
+      '@tiptap/pm':
+        specifier: 3.35.3
+        version: 3.35.3
+      '@tiptap/starter-kit':
+        specifier: 3.35.3
+        version: 3.35.3
+    devDependencies:
+      vite:
+        specifier: 8.4.4
+        version: 8.4.4(@types/node@26.6.12)
+
   packages/core:
     devDependencies:
       tsdown:

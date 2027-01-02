@@ -9,10 +9,13 @@ export interface Block {
 	node: Node;
 }
 
+/** The block's text, with `LEAF` in place of code and of anything that is not text. */
 export function blockText(block: Node): string {
 	let text = "";
 	block.forEach((child) => {
-		text += child.isText ? child.text : LEAF.repeat(child.nodeSize);
+		const isCode =
+			block.type.spec.code || child.marks.some((mark) => mark.type.spec.code);
+		text += child.isText && !isCode ? child.text : LEAF.repeat(child.nodeSize);
 	});
 	return text;
 }
