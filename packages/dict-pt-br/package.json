@@ -2,6 +2,18 @@
 	"name": "@orthokit/dict-pt-br",
 	"version": "0.0.0",
 	"description": "pt-BR Hunspell dictionary for @orthokit/core (dictionary-pt 4.0.0, unmodified)",
+	"keywords": [
+		"hunspell",
+		"dictionary",
+		"spellcheck",
+		"spelling",
+		"portuguese",
+		"pt-br"
+	],
+	"homepage": "https://diegonvs.github.io/spellkit/",
+	"bugs": {
+		"url": "https://github.com/diegonvs/spellkit/issues"
+	},
 	"license": "SEE LICENSE IN LICENSE",
 	"repository": {
 		"type": "git",

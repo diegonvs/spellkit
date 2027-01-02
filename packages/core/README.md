@@ -30,4 +30,5 @@ Next.js, en-US, and the tested versions.
 
 ## License
 
-MIT. The `.wasm` file includes Spellbook, which is under the MPL-2.0. See `NOTICE`.
+MIT. The `.wasm` file includes Spellbook, which is under the MPL-2.0, and other Rust code
+under permissive licenses. See `NOTICE`.

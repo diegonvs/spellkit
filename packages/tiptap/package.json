@@ -2,6 +2,19 @@
 	"name": "@orthokit/tiptap",
 	"version": "0.0.0",
 	"description": "Tiptap 3 extension that underlines misspellings and suggests corrections, built on @orthokit/core",
+	"keywords": [
+		"tiptap",
+		"tiptap-extension",
+		"prosemirror",
+		"spellcheck",
+		"spellchecker",
+		"hunspell",
+		"editor"
+	],
+	"homepage": "https://diegonvs.github.io/spellkit/",
+	"bugs": {
+		"url": "https://github.com/diegonvs/spellkit/issues"
+	},
 	"license": "MIT",
 	"repository": {
 		"type": "git",
