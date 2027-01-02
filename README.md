@@ -6,8 +6,9 @@ WebAssembly, a TypeScript API in a Web Worker, and editor plugins. See
 
 ![Typing in the Tiptap demo: a misspelling gets an underline, the right-click menu corrects it, and pt-PT flags a word that pt-BR accepts](docs/demo.gif)
 
-`mise run demo` starts the demo site on your machine. It has a textarea and a Tiptap editor,
-in pt-BR, pt-PT and en-US. The source is in [apps/demo](apps/demo), and
+**[Try the demo](https://diegonvs.github.io/spellkit/)**: a textarea and a Tiptap editor, in
+pt-BR, pt-PT and en-US. To run it on your machine, install [mise](https://mise.jdx.dev), then
+run `mise install` and `mise run demo`. The source is in [apps/demo](apps/demo), and
 [textarea.ts](apps/demo/src/textarea.ts) shows how to underline words in a plain textarea
 with `checkText`.
 

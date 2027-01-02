@@ -258,8 +258,8 @@ The PoC in `poc/` already has the wrapper, the build and three `run.sh` benchmar
 
 ### Phase 6: Demo and docs
 
-- [ ] Site in `apps/demo` with two tabs (plain textarea, Tiptap) and a pt-BR, pt-PT and en-US switcher
-- [ ] README with a GIF, a compatibility table and a per-bundler guide (Vite, webpack, Next.js)
+- [x] Site in `apps/demo` with two tabs (plain textarea, Tiptap) and a pt-BR, pt-PT and en-US switcher
+- [x] README with a GIF, a compatibility table and a per-bundler guide (Vite, webpack, Next.js)
 
 **Done when:** the demo is live on GitHub Pages and the README takes someone from zero to a checked word in under 5 minutes.
 
