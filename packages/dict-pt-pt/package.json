@@ -1,6 +1,6 @@
 {
 	"name": "@orthokit/dict-pt-pt",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"description": "pt-PT Hunspell dictionary for @orthokit/core (dictionary-pt-pt 2.0.0, unmodified)",
 	"license": "SEE LICENSE IN LICENSE",
 	"repository": {

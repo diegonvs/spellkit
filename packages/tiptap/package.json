@@ -1,6 +1,6 @@
 {
 	"name": "@orthokit/tiptap",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"description": "Tiptap 3 extension that underlines misspellings and suggests corrections, built on @orthokit/core",
 	"license": "MIT",
 	"repository": {
